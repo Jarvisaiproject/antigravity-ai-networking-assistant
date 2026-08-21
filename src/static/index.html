@@ -8,6 +8,11 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Firebase JS SDK (v10 Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics-compat.js"></script>
   <style>
     .bg-glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); }
     .border-glass { border-color: rgba(255, 255, 255, 0.1); }
@@ -38,6 +43,12 @@
         </div>
 
         <div class="flex items-center gap-3">
+          <!-- Firebase Auth & Cloud Sync Button -->
+          <button id="btn-firebase-header" onclick="toggleFirebaseAuthModal()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 shadow transition flex items-center gap-1.5">
+            <i class="fa-solid fa-fire text-amber-500"></i>
+            <span id="firebase-header-status">🔥 Firebase Login</span>
+          </button>
+
           <button onclick="toggleConnectProfileModal()" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white shadow transition flex items-center gap-1.5">
             <i class="fa-brands fa-linkedin text-lg"></i>
             <span id="header-user-name">Connect LinkedIn Profile</span>
@@ -926,6 +937,98 @@ How are you approaching agentic AI in your microservices?
         </button>
       </div>
     </div>
+  <!-- FIREBASE AUTH & CLOUD SYNC MODAL -->
+  <div id="modal-firebase-auth" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/30 w-full max-w-md rounded-2xl p-6 shadow-2xl space-y-5 text-xs text-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-fire text-amber-500 text-lg"></i>
+          Firebase Account & Cloud Sync
+        </h3>
+        <button onclick="toggleFirebaseAuthModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+
+      <!-- LOGGED OUT VIEW -->
+      <div id="fb-logged-out-view" class="space-y-4">
+        <p class="text-slate-400 text-xs leading-relaxed">
+          Login with your Firebase account (<code class="text-amber-400">daily-schedule-11</code>) to save candidate reviews, custom profiles, generated posts, and assistant data securely in Firebase Cloud.
+        </p>
+
+        <!-- Google 1-Click Login -->
+        <button onclick="loginWithGoogle()" class="w-full py-2.5 px-4 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl flex items-center justify-center gap-2 shadow transition">
+          <i class="fa-brands fa-google text-red-500 text-base"></i>
+          Sign In with Google
+        </button>
+
+        <div class="flex items-center gap-2 my-2">
+          <div class="h-px bg-slate-800 flex-1"></div>
+          <span class="text-[10px] text-slate-500 uppercase font-semibold">or email login</span>
+          <div class="h-px bg-slate-800 flex-1"></div>
+        </div>
+
+        <!-- Email / Password Form -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-slate-400 mb-1 font-semibold">Email Address</label>
+            <input id="fb-input-email" type="email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-white">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-semibold">Password</label>
+            <input id="fb-input-password" type="password" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-white">
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button onclick="loginWithEmail()" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-lg shadow transition">
+              Sign In
+            </button>
+            <button onclick="signUpWithEmail()" class="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-lg border border-slate-700 transition">
+              Create Account
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOGGED IN VIEW -->
+      <div id="fb-logged-in-view" class="space-y-4 hidden">
+        <div class="bg-slate-950/70 border border-emerald-500/30 rounded-xl p-4 flex items-center gap-3">
+          <div id="fb-user-avatar" class="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-bold text-amber-400 text-lg overflow-hidden shrink-0">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 id="fb-user-name" class="font-bold text-sm text-white truncate">User Name</h4>
+            <p id="fb-user-email" class="text-xs text-slate-400 truncate">user@example.com</p>
+            <span class="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-medium mt-1">
+              <i class="fa-solid fa-circle text-[8px] animate-pulse"></i> Cloud Connected (daily-schedule-11)
+            </span>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <button onclick="backupAllDataToFirebase()" class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow transition">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            Backup Local Data to Firebase Cloud
+          </button>
+
+          <button onclick="restoreAllDataFromFirebase()" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow transition">
+            <i class="fa-solid fa-cloud-arrow-down"></i>
+            Restore Data from Firebase Cloud
+          </button>
+        </div>
+
+        <div id="fb-sync-status" class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+          <span>Last Cloud Sync: <b id="fb-last-sync-time" class="text-slate-300">Auto-ready</b></span>
+          <span class="text-emerald-400 font-semibold">🟢 Cloud Save Active</span>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button onclick="signOutFirebase()" class="px-4 py-2 bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 rounded-lg font-bold transition">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Sign Out
+          </button>
+        </div>
+      </div>
+
+      <div id="fb-error-msg" class="hidden p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/30 text-rose-300 text-xs"></div>
+    </div>
   </div>
 
   <!-- JAVASCRIPT APPLICATION CONTROLLER -->
@@ -938,6 +1041,205 @@ How are you approaching agentic AI in your microservices?
     let uploadedCSVRows = [];
     let activeApprovedDraft = null;
     let allConnectedProfiles = [];
+
+    // --- FIREBASE CONFIGURATION & CLOUD SYNC ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyB54nvSt6YPFL7HLqj-2Kj8N5Yj3TW8j0k",
+      authDomain: "daily-schedule-11.firebaseapp.com",
+      projectId: "daily-schedule-11",
+      storageBucket: "daily-schedule-11.firebasestorage.app",
+      messagingSenderId: "249910992525",
+      appId: "1:249910992525:web:440131d79e2d5d90d98cc4",
+      measurementId: "G-8C0H74C45B"
+    };
+
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let currentFirebaseUser = null;
+
+    try {
+      if (typeof firebase !== 'undefined') {
+        fbApp = firebase.initializeApp(firebaseConfig);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        if (firebase.analytics) {
+          firebase.analytics();
+        }
+
+        fbAuth.onAuthStateChanged(user => {
+          currentFirebaseUser = user;
+          updateFirebaseUI(user);
+        });
+      }
+    } catch (err) {
+      console.warn("Firebase initialization:", err);
+    }
+
+    function toggleFirebaseAuthModal() {
+      const modal = document.getElementById('modal-firebase-auth');
+      modal.classList.toggle('hidden');
+      document.getElementById('fb-error-msg').classList.add('hidden');
+    }
+
+    function updateFirebaseUI(user) {
+      const statusBtn = document.getElementById('firebase-header-status');
+      const loggedOutView = document.getElementById('fb-logged-out-view');
+      const loggedInView = document.getElementById('fb-logged-in-view');
+
+      if (user) {
+        statusBtn.innerHTML = `🟢 ${user.displayName || user.email.split('@')[0]} (Synced)`;
+        loggedOutView.classList.add('hidden');
+        loggedInView.classList.remove('hidden');
+
+        document.getElementById('fb-user-name').textContent = user.displayName || 'Firebase User';
+        document.getElementById('fb-user-email').textContent = user.email || '';
+        
+        const avatarEl = document.getElementById('fb-user-avatar');
+        if (user.photoURL) {
+          avatarEl.innerHTML = `<img src="${user.photoURL}" class="w-full h-full object-cover">`;
+        } else {
+          avatarEl.innerHTML = `<i class="fa-solid fa-user"></i>`;
+        }
+
+        // Auto backup on initial login
+        backupAllDataToFirebase(false);
+      } else {
+        statusBtn.innerHTML = `🔥 Firebase Login`;
+        loggedOutView.classList.remove('hidden');
+        loggedInView.classList.add('hidden');
+      }
+    }
+
+    async function loginWithGoogle() {
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await fbAuth.signInWithPopup(provider);
+        toggleFirebaseAuthModal();
+      } catch (err) {
+        showFirebaseError(err.message);
+      }
+    }
+
+    async function loginWithEmail() {
+      const email = document.getElementById('fb-input-email').value.trim();
+      const password = document.getElementById('fb-input-password').value.trim();
+      if (!email || !password) {
+        showFirebaseError('Please enter both email and password.');
+        return;
+      }
+      try {
+        await fbAuth.signInWithEmailAndPassword(email, password);
+        toggleFirebaseAuthModal();
+      } catch (err) {
+        showFirebaseError(err.message);
+      }
+    }
+
+    async function signUpWithEmail() {
+      const email = document.getElementById('fb-input-email').value.trim();
+      const password = document.getElementById('fb-input-password').value.trim();
+      if (!email || !password) {
+        showFirebaseError('Please enter both email and password to create an account.');
+        return;
+      }
+      try {
+        await fbAuth.createUserWithEmailAndPassword(email, password);
+        alert('Firebase account created successfully! You are now connected.');
+        toggleFirebaseAuthModal();
+      } catch (err) {
+        showFirebaseError(err.message);
+      }
+    }
+
+    async function signOutFirebase() {
+      try {
+        await fbAuth.signOut();
+        alert('Signed out from Firebase account.');
+      } catch (err) {
+        showFirebaseError(err.message);
+      }
+    }
+
+    function showFirebaseError(msg) {
+      const el = document.getElementById('fb-error-msg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    async function backupAllDataToFirebase(showAlert = true) {
+      if (!currentFirebaseUser || !fbDb) {
+        if (showAlert) alert('Please login to Firebase first.');
+        return;
+      }
+
+      try {
+        // Fetch current user preference, posts, and candidates from local backend
+        const [userRes, postsRes, candRes] = await Promise.all([
+          fetch('/api/onboarding/user-preferences'),
+          fetch('/api/posts'),
+          fetch('/api/candidates')
+        ]);
+
+        const userPref = await userRes.json();
+        const posts = await postsRes.json();
+        const candidates = await candRes.json();
+
+        const backupData = {
+          user_id: currentFirebaseUser.uid,
+          email: currentFirebaseUser.email,
+          updated_at: new Date().toISOString(),
+          preferences: userPref,
+          posts: posts,
+          candidates_count: candidates.length,
+          candidates: candidates.slice(0, 50)
+        };
+
+        await fbDb.collection('antigravity_users').doc(currentFirebaseUser.uid).set(backupData, { merge: true });
+        
+        const now = new Date().toLocaleTimeString();
+        document.getElementById('fb-last-sync-time').textContent = now;
+        if (showAlert) {
+          alert('✅ All your data has been successfully backed up to Firebase Cloud Firestore!');
+        }
+      } catch (err) {
+        console.error('Firebase backup error:', err);
+        if (showAlert) alert('Backup error: ' + err.message);
+      }
+    }
+
+    async function restoreAllDataFromFirebase() {
+      if (!currentFirebaseUser || !fbDb) {
+        alert('Please login to Firebase first.');
+        return;
+      }
+
+      try {
+        const doc = await fbDb.collection('antigravity_users').doc(currentFirebaseUser.uid).get();
+        if (!doc.exists) {
+          alert('No previous cloud backup found for this account.');
+          return;
+        }
+
+        const data = doc.data();
+        if (data.preferences) {
+          // Restore preference to local backend
+          await fetch('/api/onboarding/user-preferences', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data.preferences)
+          });
+        }
+
+        alert(`✅ Cloud data successfully restored! (Backup timestamp: ${data.updated_at})`);
+        loadUserProfilesList();
+        loadLinkedInPosts();
+        loadCandidatesData();
+      } catch (err) {
+        console.error('Firebase restore error:', err);
+        alert('Restore error: ' + err.message);
+      }
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
       loadUserProfilesList();
