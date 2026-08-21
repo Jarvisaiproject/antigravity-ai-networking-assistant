@@ -63,6 +63,120 @@
     <!-- MAIN VIEW CONTAINER -->
     <main class="flex-1 flex flex-col">
 
+      <!-- ================= 0. AUTHENTICATION & SIGN UP SCREEN ================= -->
+      <section id="view-auth" class="hidden flex-1 flex items-center justify-center p-6 bg-slate-950 relative overflow-hidden">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl"></div>
+
+        <div class="max-w-md w-full relative z-10 space-y-6">
+          <div class="text-center space-y-2">
+            <div class="inline-flex w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 items-center justify-center text-2xl mb-1 shadow-lg shadow-amber-500/10">
+              🔥
+            </div>
+            <h2 class="text-3xl font-extrabold tracking-tight text-white">ANTIGRAVITY CLOUD</h2>
+            <p class="text-xs text-slate-400">Save candidates, generated posts, and AI networking workflows permanently</p>
+          </div>
+
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6">
+            <!-- TAB SELECTOR -->
+            <div class="grid grid-cols-2 p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs font-bold">
+              <button id="tab-btn-signup" onclick="switchAuthTab('signup')" class="py-2.5 rounded-lg bg-amber-500 text-slate-950 shadow transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-user-plus"></i> Sign Up
+              </button>
+              <button id="tab-btn-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-lg text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In
+              </button>
+            </div>
+
+            <!-- GOOGLE 1-CLICK AUTH -->
+            <button onclick="loginWithGoogle()" class="w-full py-3 px-4 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl text-xs flex items-center justify-center gap-2.5 shadow transition">
+              <i class="fa-brands fa-google text-red-500 text-base"></i>
+              <span>Continue with Google</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <div class="h-px bg-slate-800 flex-1"></div>
+              <span class="text-[10px] text-slate-500 uppercase font-semibold">or continue with email</span>
+              <div class="h-px bg-slate-800 flex-1"></div>
+            </div>
+
+            <!-- SIGN UP FORM -->
+            <form id="auth-form-signup" onsubmit="handleSignupSubmit(event)" class="space-y-3.5 text-xs">
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1">Full Name</label>
+                <div class="relative">
+                  <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+                  <input id="page-signup-name" type="text" required placeholder="Aryan Gupta" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1">Email Address</label>
+                <div class="relative">
+                  <i class="fa-solid fa-envelope absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+                  <input id="page-signup-email" type="email" required placeholder="user@antigravity.ai" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1">Password</label>
+                <div class="relative">
+                  <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+                  <input id="page-signup-password" type="password" required placeholder="Minimum 6 characters" minlength="6" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1">Your LinkedIn Profile URL (Optional)</label>
+                <div class="relative">
+                  <i class="fa-brands fa-linkedin absolute left-3.5 top-3 text-sky-400 text-xs"></i>
+                  <input id="page-signup-linkedin" type="url" placeholder="https://www.linkedin.com/in/username" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>[ CREATE ACCOUNT & SAVE DATA ]</span>
+              </button>
+            </form>
+
+            <!-- SIGN IN FORM -->
+            <form id="auth-form-login" onsubmit="handleLoginSubmit(event)" class="space-y-3.5 text-xs hidden">
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1">Email Address</label>
+                <div class="relative">
+                  <i class="fa-solid fa-envelope absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+                  <input id="page-login-email" type="email" required placeholder="user@antigravity.ai" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1">Password</label>
+                <div class="relative">
+                  <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+                  <input id="page-login-password" type="password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-white placeholder-slate-600 focus:outline-none focus:border-amber-500">
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>[ SIGN IN TO ACCOUNT ]</span>
+              </button>
+            </form>
+
+            <!-- AUTH ERROR / SUCCESS MESSAGE -->
+            <div id="page-auth-msg" class="hidden p-3 rounded-xl text-xs border"></div>
+
+            <!-- GUEST MODE OPTION -->
+            <div class="text-center pt-2">
+              <button onclick="showHomeScreen()" class="text-xs text-slate-400 hover:text-slate-200 underline">
+                Skip for now & Continue as Guest →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ================= 1. HOME SCREEN (EXACTLY TWO MODES) ================= -->
       <section id="view-home" class="flex-1 flex items-center justify-center p-6 bg-slate-950 relative overflow-hidden">
         <div class="absolute -top-40 -left-40 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl"></div>
@@ -1077,6 +1191,10 @@ How are you approaching agentic AI in your microservices?
     }
 
     function toggleFirebaseAuthModal() {
+      if (!currentFirebaseUser) {
+        showAuthScreen('signup');
+        return;
+      }
       const modal = document.getElementById('modal-firebase-auth');
       modal.classList.toggle('hidden');
       document.getElementById('fb-error-msg').classList.add('hidden');
@@ -1105,7 +1223,7 @@ How are you approaching agentic AI in your microservices?
         // Auto backup on initial login
         backupAllDataToFirebase(false);
       } else {
-        statusBtn.innerHTML = `🔥 Firebase Login`;
+        statusBtn.innerHTML = `🔥 Sign Up / Login`;
         loggedOutView.classList.remove('hidden');
         loggedInView.classList.add('hidden');
       }
@@ -1115,8 +1233,18 @@ How are you approaching agentic AI in your microservices?
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
         await fbAuth.signInWithPopup(provider);
-        toggleFirebaseAuthModal();
+        const modal = document.getElementById('modal-firebase-auth');
+        if (modal && !modal.classList.contains('hidden')) {
+          modal.classList.add('hidden');
+        }
+        showHomeScreen();
+        loadUserProfilesList();
       } catch (err) {
+        const msgBox = document.getElementById('page-auth-msg');
+        if (msgBox) {
+          msgBox.className = "p-3 rounded-xl text-xs border border-rose-500/40 bg-rose-950/60 text-rose-300 block";
+          msgBox.textContent = "Google Sign In: " + err.message;
+        }
         showFirebaseError(err.message);
       }
     }
@@ -1155,7 +1283,10 @@ How are you approaching agentic AI in your microservices?
     async function signOutFirebase() {
       try {
         await fbAuth.signOut();
+        const modal = document.getElementById('modal-firebase-auth');
+        if (modal) modal.classList.add('hidden');
         alert('Signed out from Firebase account.');
+        showHomeScreen();
       } catch (err) {
         showFirebaseError(err.message);
       }
@@ -1241,6 +1372,109 @@ How are you approaching agentic AI in your microservices?
       }
     }
 
+    function showAuthScreen(tab = 'signup') {
+      currentMode = 'AUTH';
+      document.getElementById('view-auth').classList.remove('hidden');
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-manual').classList.add('hidden');
+      document.getElementById('view-automate').classList.add('hidden');
+
+      const badge = document.getElementById('header-mode-badge');
+      badge.classList.remove('hidden');
+      badge.innerHTML = `🔐 AUTHENTICATION`;
+
+      switchAuthTab(tab);
+    }
+
+    function switchAuthTab(tab) {
+      const btnSignup = document.getElementById('tab-btn-signup');
+      const btnLogin = document.getElementById('tab-btn-login');
+      const formSignup = document.getElementById('auth-form-signup');
+      const formLogin = document.getElementById('auth-form-login');
+      const msgBox = document.getElementById('page-auth-msg');
+      if (msgBox) msgBox.classList.add('hidden');
+
+      if (tab === 'signup') {
+        btnSignup.className = "py-2.5 rounded-lg bg-amber-500 text-slate-950 shadow transition flex items-center justify-center gap-1.5";
+        btnLogin.className = "py-2.5 rounded-lg text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5";
+        formSignup.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+      } else {
+        btnLogin.className = "py-2.5 rounded-lg bg-amber-500 text-slate-950 shadow transition flex items-center justify-center gap-1.5";
+        btnSignup.className = "py-2.5 rounded-lg text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5";
+        formLogin.classList.remove('hidden');
+        formSignup.classList.add('hidden');
+      }
+    }
+
+    async function handleSignupSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('page-signup-name').value.trim();
+      const email = document.getElementById('page-signup-email').value.trim();
+      const password = document.getElementById('page-signup-password').value.trim();
+      const linkedinUrl = document.getElementById('page-signup-linkedin').value.trim();
+
+      const msgBox = document.getElementById('page-auth-msg');
+
+      try {
+        if (!fbAuth) throw new Error("Firebase Auth is initializing. Please wait a moment.");
+        const userCredential = await fbAuth.createUserWithEmailAndPassword(email, password);
+        const user = userCredential.user;
+
+        // Update Firebase profile name
+        await user.updateProfile({ displayName: name });
+
+        // Update local backend profile
+        await fetch('/api/onboarding/user-preferences', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name,
+            user_linkedin_url: linkedinUrl || ''
+          })
+        });
+
+        // Backup to Firebase Firestore
+        await backupAllDataToFirebase(false);
+
+        msgBox.className = "p-3 rounded-xl text-xs border border-emerald-500/40 bg-emerald-950/60 text-emerald-300 block";
+        msgBox.innerHTML = `✅ Account created successfully! Welcome <b>${name}</b>. Redirecting...`;
+
+        setTimeout(() => {
+          showHomeScreen();
+          loadUserProfilesList();
+        }, 1200);
+
+      } catch (err) {
+        msgBox.className = "p-3 rounded-xl text-xs border border-rose-500/40 bg-rose-950/60 text-rose-300 block";
+        msgBox.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('page-login-email').value.trim();
+      const password = document.getElementById('page-login-password').value.trim();
+      const msgBox = document.getElementById('page-auth-msg');
+
+      try {
+        if (!fbAuth) throw new Error("Firebase Auth is initializing. Please wait a moment.");
+        await fbAuth.signInWithEmailAndPassword(email, password);
+
+        msgBox.className = "p-3 rounded-xl text-xs border border-emerald-500/40 bg-emerald-950/60 text-emerald-300 block";
+        msgBox.innerHTML = `✅ Welcome back! Logged in as <b>${email}</b>. Loading data...`;
+
+        setTimeout(() => {
+          showHomeScreen();
+          loadUserProfilesList();
+        }, 1200);
+
+      } catch (err) {
+        msgBox.className = "p-3 rounded-xl text-xs border border-rose-500/40 bg-rose-950/60 text-rose-300 block";
+        msgBox.textContent = "Error: " + err.message;
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       loadUserProfilesList();
     });
@@ -1248,6 +1482,7 @@ How are you approaching agentic AI in your microservices?
     function showHomeScreen() {
       currentMode = 'NONE';
       document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('view-auth').classList.add('hidden');
       document.getElementById('view-manual').classList.add('hidden');
       document.getElementById('view-automate').classList.add('hidden');
       document.getElementById('header-mode-badge').classList.add('hidden');
@@ -1256,6 +1491,7 @@ How are you approaching agentic AI in your microservices?
     function selectManualMode() {
       currentMode = 'MANUAL';
       document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-auth').classList.add('hidden');
       document.getElementById('view-manual').classList.remove('hidden');
       document.getElementById('view-automate').classList.add('hidden');
 
@@ -1272,6 +1508,7 @@ How are you approaching agentic AI in your microservices?
     function selectAutomateMode() {
       currentMode = 'AUTOMATE';
       document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-auth').classList.add('hidden');
       document.getElementById('view-manual').classList.add('hidden');
       document.getElementById('view-automate').classList.remove('hidden');
 
