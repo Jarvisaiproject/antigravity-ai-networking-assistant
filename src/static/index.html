@@ -383,12 +383,15 @@
                   <h3 class="text-lg font-bold text-white">Discover & Add Candidates</h3>
                   <p class="text-xs text-slate-400">Filter candidate dataset or search & add real LinkedIn profiles directly.</p>
                 </div>
-                <div class="flex gap-2">
-                  <button onclick="toggleAddRealCandidateModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition shadow flex items-center gap-1.5">
-                    <i class="fa-solid fa-user-plus"></i> + Add Real Candidate Profile
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="toggleAddRealCandidateModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition shadow flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-plus"></i> + Add Real Profile
                   </button>
-                  <button onclick="openLiveLinkedInSearch()" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-lg transition shadow flex items-center gap-1.5">
-                    <i class="fa-brands fa-linkedin"></i> 🚀 Search Real People Live on LinkedIn
+                  <button onclick="openLiveLinkedInSearch()" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-lg transition shadow flex items-center gap-1.5">
+                    <i class="fa-brands fa-linkedin"></i> Search Live on LinkedIn
+                  </button>
+                  <button onclick="clearAllDemoCandidates()" class="px-3.5 py-2 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i> Clear Demo Data
                   </button>
                 </div>
               </div>
@@ -515,15 +518,28 @@
 Hi Rahul, I came across your work in AI and backend engineering and noticed your experience with Python and FastAPI. I'm currently developing my skills in similar areas and would be glad to connect and learn from your experience.
                 </textarea>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div class="flex gap-2">
-                    <button onclick="changeDraftTone('SHORTER')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">[ SHORTER ]</button>
-                    <button onclick="changeDraftTone('CASUAL')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">[ MORE CASUAL ]</button>
-                    <button onclick="changeDraftTone('PROFESSIONAL')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">[ MORE PROFESSIONAL ]</button>
+                <!-- Custom AI Prompt & Tone Selector -->
+                <div class="space-y-2 pt-1 border-t border-slate-800/80">
+                  <div class="flex items-center gap-2">
+                    <input id="draft-custom-instruction" type="text" placeholder="✨ Type custom prompt angle (e.g. mention shared love for LLM agents, invite to coffee chat...)" class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500">
+                    <button onclick="regenerateWithCustomInstruction()" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg text-xs transition shadow flex items-center gap-1">
+                      <i class="fa-solid fa-wand-magic-sparkles"></i>
+                      <span>Regenerate AI</span>
+                    </button>
                   </div>
-                  <div class="flex gap-2">
-                    <button onclick="approveDraft()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded shadow">[ APPROVE ]</button>
-                    <button onclick="rejectDraft()" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded shadow">[ REJECT ]</button>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
+                    <div class="flex flex-wrap gap-1.5">
+                      <button onclick="changeDraftTone('SHORTER')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">⚡ Shorter</button>
+                      <button onclick="changeDraftTone('CASUAL')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">💬 Casual</button>
+                      <button onclick="changeDraftTone('PROFESSIONAL')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700">👔 Professional</button>
+                      <button onclick="changeDraftTone('COLLABORATION')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded border border-sky-500/30">🤝 Collaboration</button>
+                      <button onclick="changeDraftTone('MENTORSHIP')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded border border-amber-500/30">🎓 Mentorship</button>
+                    </div>
+                    <div class="flex gap-2">
+                      <button onclick="approveDraft()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded shadow">[ APPROVE ]</button>
+                      <button onclick="rejectDraft()" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded shadow">[ REJECT ]</button>
+                    </div>
                   </div>
                 </div>
 
@@ -1711,6 +1727,42 @@ How are you approaching agentic AI in your microservices?
       document.getElementById('draft-text-area').value = draft.text;
       document.getElementById('draft-recipient-label').textContent = `Recipient: ${c.name} (${c.role})`;
       switchManualTab('messages');
+    }
+
+    async function changeDraftTone(tone) {
+      if (!activeApprovedDraft) return;
+      const customInstruction = document.getElementById('draft-custom-instruction').value.trim();
+      const res = await fetch('/api/messages/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          candidate_id: activeApprovedDraft.candidate_id,
+          tone: tone,
+          custom_instruction: customInstruction || undefined
+        })
+      });
+      const draft = await res.json();
+      activeApprovedDraft = draft;
+      document.getElementById('draft-text-area').value = draft.text;
+    }
+
+    async function regenerateWithCustomInstruction() {
+      if (!activeApprovedDraft) return;
+      const customInstruction = document.getElementById('draft-custom-instruction').value.trim();
+      if (!customInstruction) {
+        alert('Please enter a custom instruction or prompt angle (e.g. mention shared interests, request advice...)');
+        return;
+      }
+      await changeDraftTone('Custom');
+    }
+
+    async function clearAllDemoCandidates() {
+      if (confirm('Are you sure you want to clear all demo candidates? This will delete sample data so you can work only with real profiles.')) {
+        const res = await fetch('/api/candidates/clear-all', { method: 'DELETE' });
+        const data = await res.json();
+        alert(data.message || 'Demo candidates cleared!');
+        loadCandidatesData();
+      }
     }
 
     async function approveDraft() {

@@ -214,3 +214,24 @@ def update_candidate_status(candidate_id: int, payload: CandidateStatusUpdate, d
 
     db.commit()
     return {"status": "SUCCESS", "candidate_id": c.id, "new_status": saved.status}
+
+@router.delete("/clear-all")
+def clear_all_candidates(db: Session = Depends(get_db)):
+    """Deletes all candidate profiles and associated scores so user can start fresh with real data."""
+    db.query(CandidateScore).delete()
+    db.query(SavedCandidate).delete()
+    count = db.query(CandidateProfile).delete()
+    db.commit()
+    return {"status": "SUCCESS", "message": f"Cleared {count} candidate records."}
+
+@router.delete("/{candidate_id}")
+def delete_candidate(candidate_id: int, db: Session = Depends(get_db)):
+    db.query(CandidateScore).filter(CandidateScore.candidate_id == candidate_id).delete()
+    db.query(SavedCandidate).filter(SavedCandidate.candidate_id == candidate_id).delete()
+    candidate = db.query(CandidateProfile).filter(CandidateProfile.id == candidate_id).first()
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+    db.delete(candidate)
+    db.commit()
+    return {"status": "SUCCESS", "deleted_id": candidate_id}
+
