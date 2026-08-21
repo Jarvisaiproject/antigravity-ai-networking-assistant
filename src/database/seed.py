@@ -17,7 +17,6 @@ def seed_database():
             db.commit()
             db.refresh(user)
 
-            # User Preferences
             pref = UserPreference(
                 user_id=user.id,
                 name="Alex Vance",
@@ -27,6 +26,7 @@ def seed_database():
                 industry="Artificial Intelligence",
                 country="Germany",
                 city="Berlin",
+                user_linkedin_url="https://www.linkedin.com/in/alexvance-ai",
                 career_interests="Scaling backend AI microservices and LLM agent architecture",
                 preferred_communication_style="Professional & Concise",
                 target_roles=["Senior AI Engineer", "Lead Backend Developer", "Tech Lead"],
@@ -34,7 +34,6 @@ def seed_database():
             )
             db.add(pref)
 
-            # Goals
             goals = [
                 "Find mentors",
                 "Find collaborators",
@@ -49,7 +48,7 @@ def seed_database():
         # 2. Seed Candidate Sources
         if db.query(CandidateSource).count() == 0:
             db.add(CandidateSource(name="Manual Web Entry", type="manual", status="ACTIVE", records_count=12))
-            db.add(CandidateSource(name="Q3 AI Engineers CSV", type="csv", status="ACTIVE", records_count=45))
+            db.add(CandidateSource(name="LinkedIn Connections CSV", type="csv", status="ACTIVE", records_count=45))
             db.add(CandidateSource(name="Official GitHub & Tech Partner API", type="official_api", status="ACTIVE", records_count=30))
             db.commit()
 
@@ -63,12 +62,13 @@ def seed_database():
                     "location": "Berlin, Germany",
                     "country": "Germany",
                     "city": "Berlin",
+                    "linkedin_url": "https://www.linkedin.com/in/rahulsharma-ai",
                     "skills": ["Python", "AI", "FastAPI", "LLMs"],
                     "experience": "3–5 years",
                     "seniority": "Senior",
                     "field": "AI / Machine Learning",
                     "industry": "Artificial Intelligence",
-                    "source": "Official API",
+                    "source": "LinkedIn Connections Export",
                     "score": 92.0,
                     "field_match": 95.0,
                     "role_match": 90.0,
@@ -86,12 +86,13 @@ def seed_database():
                     "location": "Munich, Germany",
                     "country": "Germany",
                     "city": "Munich",
+                    "linkedin_url": "https://www.linkedin.com/in/elenarostova-ai",
                     "skills": ["Python", "PyTorch", "LLMs", "Distributed Systems"],
                     "experience": "5–10 years",
                     "seniority": "Lead",
                     "field": "AI / Machine Learning",
                     "industry": "Artificial Intelligence",
-                    "source": "CSV Import",
+                    "source": "LinkedIn Connections Export",
                     "score": 96.0,
                     "field_match": 98.0,
                     "role_match": 95.0,
@@ -109,12 +110,13 @@ def seed_database():
                     "location": "Berlin, Germany",
                     "country": "Germany",
                     "city": "Berlin",
+                    "linkedin_url": "https://www.linkedin.com/in/marcusvance-cto",
                     "skills": ["AI", "Python", "FastAPI", "Startup Scaling"],
                     "experience": "5–10 years",
                     "seniority": "Executive / Founder",
                     "field": "AI / Machine Learning",
                     "industry": "Artificial Intelligence",
-                    "source": "CSV Import",
+                    "source": "LinkedIn Connections Export",
                     "score": 89.0,
                     "field_match": 92.0,
                     "role_match": 85.0,
@@ -132,6 +134,7 @@ def seed_database():
                     "location": "Munich, Germany",
                     "country": "Germany",
                     "city": "Munich",
+                    "linkedin_url": "https://www.linkedin.com/in/sophiachen-backend",
                     "skills": ["Python", "FastAPI", "Docker", "Kubernetes"],
                     "experience": "3–5 years",
                     "seniority": "Senior",
@@ -155,6 +158,7 @@ def seed_database():
                     "location": "Hamburg, Germany",
                     "country": "Germany",
                     "city": "Hamburg",
+                    "linkedin_url": "https://www.linkedin.com/in/davidlindqvist-ml",
                     "skills": ["Python", "PyTorch", "MLOps", "FastAPI"],
                     "experience": "10+ years",
                     "seniority": "Principal",
@@ -178,6 +182,7 @@ def seed_database():
                     "location": "Berlin, Germany",
                     "country": "Germany",
                     "city": "Berlin",
+                    "linkedin_url": "https://www.linkedin.com/in/aminaalmansoor-recruiter",
                     "skills": ["AI Recruiting", "Talent Sourcing", "Tech Hiring"],
                     "experience": "5–10 years",
                     "seniority": "Lead",
@@ -204,6 +209,7 @@ def seed_database():
                     location=c["location"],
                     country=c["country"],
                     city=c["city"],
+                    linkedin_url=c["linkedin_url"],
                     skills=c["skills"],
                     experience=c["experience"],
                     seniority=c["seniority"],
@@ -243,10 +249,10 @@ def seed_database():
         # 4. Seed Integrations
         if db.query(Integration).count() == 0:
             int1 = Integration(
-                name="CSV & Local Data Importer",
-                provider="Internal Importer Engine",
+                name="LinkedIn Connections.csv Importer",
+                provider="Official LinkedIn Data Export",
                 is_connected=True,
-                capabilities_json=["Batch Candidate Import", "Duplicate Resolution", "Schema Mapping"],
+                capabilities_json=["LinkedIn Connections Import", "Deep-Link Profile Sync", "Duplicate Resolution"],
                 last_sync=None
             )
             int2 = Integration(

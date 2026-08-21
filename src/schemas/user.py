@@ -10,6 +10,7 @@ class UserPreferenceCreate(BaseModel):
     industry: str
     country: str
     city: str
+    user_linkedin_url: Optional[str] = None
     career_interests: Optional[str] = None
     preferred_communication_style: Optional[str] = "Professional"
     target_roles: List[str] = []

@@ -45,7 +45,6 @@ def get_candidates(
 
     result = []
     for c in candidates:
-        # Calculate/Fetch AI match score
         if not c.scores and pref:
             match_data = AIMatchEngine.calculate_match(c, pref)
             score = CandidateScore(
@@ -81,6 +80,7 @@ def get_candidates(
             location=c.location,
             country=c.country,
             city=c.city,
+            linkedin_url=c.linkedin_url or f"https://www.linkedin.com/search/results/people/?keywords={c.name.replace(' ', '%20')}",
             skills=c.skills or [],
             experience=c.experience,
             seniority=c.seniority or "Mid-Senior",
@@ -114,6 +114,7 @@ def get_candidate_by_id(candidate_id: int, db: Session = Depends(get_db)):
         location=c.location,
         country=c.country,
         city=c.city,
+        linkedin_url=c.linkedin_url or f"https://www.linkedin.com/search/results/people/?keywords={c.name.replace(' ', '%20')}",
         skills=c.skills or [],
         experience=c.experience,
         seniority=c.seniority or "Mid-Senior",

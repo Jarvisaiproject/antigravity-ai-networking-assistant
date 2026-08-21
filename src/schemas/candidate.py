@@ -24,6 +24,7 @@ class CandidateCreate(BaseModel):
     location: str
     country: str
     city: str
+    linkedin_url: Optional[str] = None
     skills: List[str]
     experience: str
     seniority: Optional[str] = "Mid-Senior"

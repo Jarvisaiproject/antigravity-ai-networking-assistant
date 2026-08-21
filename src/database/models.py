@@ -24,10 +24,11 @@ class UserPreference(Base):
     name = Column(String(255), nullable=False)
     current_role = Column(String(255), nullable=False)
     experience_level = Column(String(100), nullable=False)
-    skills = Column(JSON, default=list) # e.g. ["Python", "AI", "FastAPI"]
+    skills = Column(JSON, default=list)
     industry = Column(String(255), nullable=False)
     country = Column(String(100), nullable=False)
     city = Column(String(100), nullable=False)
+    user_linkedin_url = Column(String(255), nullable=True) # User's official LinkedIn profile ID
     career_interests = Column(Text, nullable=True)
     preferred_communication_style = Column(String(100), default="Professional")
     target_roles = Column(JSON, default=list)
@@ -40,7 +41,7 @@ class NetworkingGoal(Base):
     __tablename__ = "networking_goals"
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    goal_name = Column(String(255), nullable=False) # e.g., "Find mentors", "Meet founders"
+    goal_name = Column(String(255), nullable=False)
 
     user = relationship("User", back_populates="goals")
 
@@ -53,12 +54,13 @@ class CandidateProfile(Base):
     location = Column(String(255), nullable=False)
     country = Column(String(100), nullable=False)
     city = Column(String(100), nullable=False)
+    linkedin_url = Column(String(255), nullable=True) # Direct official profile URL
     skills = Column(JSON, default=list)
     experience = Column(String(100), nullable=False)
     seniority = Column(String(100), default="Mid-Senior")
     field = Column(String(100), nullable=False)
     industry = Column(String(100), nullable=False)
-    source = Column(String(100), default="Manual Entry") # Manual Entry, CSV Import, Official API
+    source = Column(String(100), default="Manual Entry")
     raw_data = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
@@ -72,7 +74,7 @@ class CandidateSource(Base):
     __tablename__ = "candidate_sources"
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), nullable=False)
-    type = Column(String(100), nullable=False) # csv, manual, official_api
+    type = Column(String(100), nullable=False)
     status = Column(String(50), default="ACTIVE")
     records_count = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
@@ -81,7 +83,7 @@ class CandidateScore(Base):
     __tablename__ = "candidate_scores"
     id = Column(Integer, primary_key=True, index=True)
     candidate_id = Column(Integer, ForeignKey("candidate_profiles.id"), nullable=False)
-    total_score = Column(Float, nullable=False) # e.g. 92.0
+    total_score = Column(Float, nullable=False)
     field_match = Column(Float, default=0.0)
     role_match = Column(Float, default=0.0)
     skills_match = Column(Float, default=0.0)
@@ -100,8 +102,7 @@ class SavedCandidate(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     candidate_id = Column(Integer, ForeignKey("candidate_profiles.id"), nullable=False)
-    status = Column(String(100), default="DISCOVERED") 
-    # Status pipeline: DISCOVERED -> REVIEWING -> SAVED -> APPROVED -> CONTACTED -> CONNECTED -> CONVERSATION -> FOLLOW_UP -> COMPLETED (or SKIPPED / ARCHIVED)
+    status = Column(String(100), default="DISCOVERED")
     note = Column(Text, nullable=True)
     saved_at = Column(DateTime, default=datetime.datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
@@ -114,8 +115,8 @@ class MessageDraft(Base):
     id = Column(Integer, primary_key=True, index=True)
     candidate_id = Column(Integer, ForeignKey("candidate_profiles.id"), nullable=False)
     text = Column(Text, nullable=False)
-    tone = Column(String(50), default="Professional") # Natural, Shorter, Casual, Professional
-    status = Column(String(50), default="DRAFT") # DRAFT, APPROVED, REJECTED, MARKED_SENT
+    tone = Column(String(50), default="Professional")
+    status = Column(String(50), default="DRAFT")
     generated_at = Column(DateTime, default=datetime.datetime.utcnow)
 
     candidate = relationship("CandidateProfile", back_populates="message_drafts")
@@ -124,7 +125,7 @@ class Conversation(Base):
     __tablename__ = "conversations"
     id = Column(Integer, primary_key=True, index=True)
     candidate_id = Column(Integer, ForeignKey("candidate_profiles.id"), nullable=False)
-    status = Column(String(50), default="Waiting") # Waiting, Replied, Active, Follow-up Needed, Completed, Archived
+    status = Column(String(50), default="Waiting")
     last_interaction = Column(DateTime, default=datetime.datetime.utcnow)
 
     candidate = relationship("CandidateProfile", back_populates="conversations")
@@ -134,7 +135,7 @@ class ConversationMessage(Base):
     __tablename__ = "conversation_messages"
     id = Column(Integer, primary_key=True, index=True)
     conversation_id = Column(Integer, ForeignKey("conversations.id"), nullable=False)
-    sender = Column(String(50), nullable=False) # user or candidate
+    sender = Column(String(50), nullable=False)
     content = Column(Text, nullable=False)
     sent_at = Column(DateTime, default=datetime.datetime.utcnow)
 
@@ -148,7 +149,7 @@ class FollowUp(Base):
     followup_date = Column(DateTime, nullable=False)
     reason = Column(String(255), nullable=False)
     suggested_message = Column(Text, nullable=True)
-    status = Column(String(50), default="Waiting for response") # Waiting for response, Completed, Cancelled
+    status = Column(String(50), default="Waiting for response")
 
     candidate = relationship("CandidateProfile", back_populates="followups")
 
@@ -165,7 +166,7 @@ class Activity(Base):
 class AutomationSession(Base):
     __tablename__ = "automation_sessions"
     id = Column(Integer, primary_key=True, index=True)
-    status = Column(String(50), default="IDLE") # IDLE, STARTING, RUNNING, PAUSED, CANCELLING, CANCELLED, COMPLETED, ERROR
+    status = Column(String(50), default="IDLE")
     criteria_json = Column(JSON, nullable=False)
     settings_json = Column(JSON, nullable=False)
     candidates_processed = Column(Integer, default=0)
@@ -190,7 +191,7 @@ class AutomationTask(Base):
     session_id = Column(Integer, ForeignKey("automation_sessions.id"), nullable=False)
     task_type = Column(String(100), nullable=False)
     candidate_id = Column(Integer, ForeignKey("candidate_profiles.id"), nullable=True)
-    status = Column(String(50), default="PENDING") # PENDING, RUNNING, COMPLETED, FAILED, CANCELLED
+    status = Column(String(50), default="PENDING")
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     started_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)

@@ -40,12 +40,13 @@ def approve_or_reject_message(payload: MessageApprovalRequest, db: Session = Dep
     if not draft:
         raise HTTPException(status_code=404, detail="Message draft not found")
 
+    candidate = db.query(CandidateProfile).filter(CandidateProfile.id == draft.candidate_id).first()
+
     if payload.edited_text:
         draft.text = payload.edited_text
 
     if payload.approved:
         draft.status = "APPROVED"
-        # Update candidate pipeline status to APPROVED
         user = db.query(User).filter(User.email == "user@antigravity.ai").first()
         saved = db.query(SavedCandidate).filter(
             SavedCandidate.candidate_id == draft.candidate_id,
@@ -55,12 +56,16 @@ def approve_or_reject_message(payload: MessageApprovalRequest, db: Session = Dep
             saved.status = "APPROVED"
         db.commit()
 
+        linkedin_link = candidate.linkedin_url if candidate and candidate.linkedin_url else f"https://www.linkedin.com/search/results/people/?keywords={candidate.name.replace(' ', '%20')}"
+
         return {
             "status": "APPROVED",
             "message": draft.text,
             "external_action_required": True,
-            "user_action_notice": "USER ACTION REQUIRED: Open supported external networking workflow and send the message yourself.",
-            "draft_id": draft.id
+            "user_action_notice": "USER ACTION REQUIRED: Open the supported external networking workflow and send the message yourself.",
+            "draft_id": draft.id,
+            "candidate_name": candidate.name if candidate else "",
+            "linkedin_url": linkedin_link
         }
     else:
         draft.status = "REJECTED"
@@ -75,7 +80,6 @@ def mark_message_as_sent(draft_id: int, db: Session = Depends(get_db)):
 
     draft.status = "MARKED_SENT"
 
-    # Move candidate pipeline status to CONTACTED
     user = db.query(User).filter(User.email == "user@antigravity.ai").first()
     saved = db.query(SavedCandidate).filter(
         SavedCandidate.candidate_id == draft.candidate_id,

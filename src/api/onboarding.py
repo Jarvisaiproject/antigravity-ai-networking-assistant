@@ -25,6 +25,7 @@ def save_onboarding_preferences(payload: UserPreferenceCreate, db: Session = Dep
     pref.industry = payload.industry
     pref.country = payload.country
     pref.city = payload.city
+    pref.user_linkedin_url = payload.user_linkedin_url
     pref.career_interests = payload.career_interests
     pref.preferred_communication_style = payload.preferred_communication_style or "Professional"
     pref.target_roles = payload.target_roles
