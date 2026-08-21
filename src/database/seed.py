@@ -9,31 +9,36 @@ def seed_database():
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
-        # 1. Create Default User if not present
-        existing_user = db.query(User).filter(User.email == "user@antigravity.ai").first()
-        if not existing_user:
+        # 1. Create / Update Primary User: Aryan Gupta
+        user = db.query(User).filter(User.email == "user@antigravity.ai").first()
+        if not user:
             user = User(email="user@antigravity.ai", password_hash="hashed_secret_pass_2026")
             db.add(user)
             db.commit()
             db.refresh(user)
 
-            pref = UserPreference(
-                user_id=user.id,
-                name="Alex Vance",
-                current_role="AI Software Engineer",
-                experience_level="3–5 years",
-                skills=["Python", "AI", "FastAPI", "LLMs", "PyTorch"],
-                industry="Artificial Intelligence",
-                country="Germany",
-                city="Berlin",
-                user_linkedin_url="https://www.linkedin.com/in/alexvance-ai",
-                career_interests="Scaling backend AI microservices and LLM agent architecture",
-                preferred_communication_style="Professional & Concise",
-                target_roles=["Senior AI Engineer", "Lead Backend Developer", "Tech Lead"],
-                target_companies=["XYZ Tech", "DeepMind", "Aleph Alpha", "SAP", "Celonis"]
-            )
-            db.add(pref)
+        pref = db.query(UserPreference).filter(UserPreference.user_id == user.id).first()
+        if not pref:
+            pref = UserPreference(user_id=user.id)
 
+        pref.name = "Aryan Gupta"
+        pref.current_role = "AI Software Engineer"
+        pref.experience_level = "3–5 years"
+        pref.skills = ["Python", "AI", "FastAPI", "LLMs", "PyTorch", "Software Development"]
+        pref.industry = "Artificial Intelligence"
+        pref.country = "India"
+        pref.city = "New Delhi"
+        pref.user_linkedin_url = "https://www.linkedin.com/in/aryan-gupta-90b294330/"
+        pref.career_interests = "Building scalable AI networking systems, LLM agents, and full-stack software development"
+        pref.preferred_communication_style = "Professional & Direct"
+        pref.target_roles = ["Senior AI Engineer", "Tech Lead", "Co-Founder", "Lead Backend Developer"]
+        pref.target_companies = ["XYZ Tech", "Aleph Alpha", "DeepMind", "Celonis", "SAP"]
+
+        db.add(pref)
+
+        # 2. Seed Goals
+        existing_goals = db.query(NetworkingGoal).filter(NetworkingGoal.user_id == user.id).count()
+        if existing_goals == 0:
             goals = [
                 "Find mentors",
                 "Find collaborators",
@@ -43,16 +48,17 @@ def seed_database():
             ]
             for g in goals:
                 db.add(NetworkingGoal(user_id=user.id, goal_name=g))
-            db.commit()
 
-        # 2. Seed Candidate Sources
+        db.commit()
+
+        # 3. Seed Candidate Sources
         if db.query(CandidateSource).count() == 0:
             db.add(CandidateSource(name="Manual Web Entry", type="manual", status="ACTIVE", records_count=12))
             db.add(CandidateSource(name="LinkedIn Connections CSV", type="csv", status="ACTIVE", records_count=45))
             db.add(CandidateSource(name="Official GitHub & Tech Partner API", type="official_api", status="ACTIVE", records_count=30))
             db.commit()
 
-        # 3. Seed Candidate Profiles & Pre-calculated Match Scores
+        # 4. Seed Candidate Profiles & Pre-calculated Match Scores
         if db.query(CandidateProfile).count() == 0:
             candidates_data = [
                 {
@@ -77,7 +83,7 @@ def seed_database():
                     "experience_match": 91.0,
                     "company_match": 92.0,
                     "location_match": 100.0,
-                    "explanation": "Strong overlap with your AI and backend networking goals. Rahul leads FastAPI microservices development at XYZ Tech in Berlin."
+                    "explanation": "Strong overlap with Aryan Gupta's AI and backend networking goals. Rahul leads FastAPI microservices development at XYZ Tech."
                 },
                 {
                     "name": "Elena Rostova",
@@ -101,7 +107,7 @@ def seed_database():
                     "experience_match": 94.0,
                     "company_match": 95.0,
                     "location_match": 90.0,
-                    "explanation": "Outstanding domain fit! Elena specializes in high-throughput LLM serving infrastructure and foundation models."
+                    "explanation": "Outstanding domain fit for Aryan! Elena specializes in high-throughput LLM serving infrastructure and foundation models."
                 },
                 {
                     "name": "Marcus Vance",
@@ -125,7 +131,7 @@ def seed_database():
                     "experience_match": 88.0,
                     "company_match": 85.0,
                     "location_match": 100.0,
-                    "explanation": "High alignment with your founder & mentorship goals. Marcus scales early-stage AI ventures."
+                    "explanation": "High alignment with Aryan's founder & mentorship goals. Marcus scales early-stage AI ventures."
                 },
                 {
                     "name": "Sophia Chen",
@@ -197,7 +203,7 @@ def seed_database():
                     "experience_match": 90.0,
                     "company_match": 98.0,
                     "location_match": 100.0,
-                    "explanation": "Direct match for your recruiter networking goals at target company DeepMind in Berlin."
+                    "explanation": "Direct match for Aryan's recruiter networking goals at target company DeepMind."
                 }
             ]
 
@@ -246,7 +252,7 @@ def seed_database():
                 db.add(score)
                 db.commit()
 
-        # 4. Seed Integrations
+        # 5. Seed Integrations
         if db.query(Integration).count() == 0:
             int1 = Integration(
                 name="LinkedIn Connections.csv Importer",
@@ -283,4 +289,4 @@ def seed_database():
 
 if __name__ == "__main__":
     seed_database()
-    print("Database successfully seeded.")
+    print("Database successfully seeded for Aryan Gupta.")
