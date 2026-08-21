@@ -25,6 +25,9 @@ class UserPreferenceResponse(UserPreferenceCreate):
     class Config:
         from_attributes = True
 
+class UserProfileSwitchRequest(BaseModel):
+    profile_id: int
+
 class UserResponse(BaseModel):
     id: int
     email: EmailStr

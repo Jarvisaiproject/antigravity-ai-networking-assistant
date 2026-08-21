@@ -38,9 +38,9 @@
         </div>
 
         <div class="flex items-center gap-3">
-          <button onclick="toggleOnboardingModal()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5">
-            <i class="fa-brands fa-linkedin text-sky-400"></i>
-            <span id="header-user-name">Aryan Gupta</span>
+          <button onclick="toggleConnectProfileModal()" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white shadow transition flex items-center gap-1.5">
+            <i class="fa-brands fa-linkedin text-lg"></i>
+            <span id="header-user-name">Connect LinkedIn Profile</span>
           </button>
           <button onclick="showHomeScreen()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
             <i class="fa-solid fa-arrows-rotate mr-1"></i> Switch Mode
@@ -59,8 +59,8 @@
 
         <div class="max-w-4xl w-full text-center space-y-10 relative z-10">
           <div>
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20 mb-4">
-              <i class="fa-brands fa-linkedin text-sky-400"></i> Active User: Aryan Gupta (LinkedIn Synced)
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20 mb-4 cursor-pointer hover:bg-sky-500/20" onclick="toggleConnectProfileModal()">
+              <i class="fa-brands fa-linkedin text-sky-400"></i> Active LinkedIn Profile: <b id="home-active-user" class="underline">Aryan Gupta</b> (Click to Switch)
             </span>
             <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3">
               AI NETWORKING ASSISTANT
@@ -81,12 +81,12 @@
                 </div>
                 <h3 class="text-2xl font-bold text-white mb-2">MANUAL</h3>
                 <p class="text-sm text-slate-400 mb-6 leading-relaxed">
-                  You control every step yourself. Review candidates, generate AI messages & LinkedIn posts, approve actions, and launch official LinkedIn deep-links seamlessly.
+                  You control every step yourself. Connect your LinkedIn profile, review candidates, generate AI messages & posts, approve actions, and launch official LinkedIn deep-links seamlessly.
                 </p>
                 <ul class="text-xs text-slate-300 space-y-2 mb-8">
+                  <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Connect any LinkedIn profile (Multi-user)</li>
                   <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Step-by-step candidate review</li>
                   <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Add real candidate profiles & LinkedIn links</li>
-                  <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Live LinkedIn Search query generator</li>
                   <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> AI LinkedIn Post Generator & Publisher</li>
                 </ul>
               </div>
@@ -170,14 +170,28 @@
           
           <!-- TAB 1: MANUAL DASHBOARD -->
           <div id="manual-tab-dashboard" class="manual-tab-content space-y-6">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-6 rounded-2xl">
               <div>
-                <h3 class="text-xl font-bold text-white">Manual Networking Overview</h3>
-                <p class="text-xs text-slate-400">Step-by-step user-controlled networking metrics for <span id="dash-user-name" class="text-sky-400 font-semibold">Aryan Gupta</span></p>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20 mb-2">
+                  <i class="fa-brands fa-linkedin text-sky-400 mr-1"></i> CONNECTED LINKEDIN ACCOUNT
+                </span>
+                <h3 class="text-2xl font-extrabold text-white flex items-center gap-2">
+                  <span id="dash-user-name">Aryan Gupta</span>
+                  <a id="dash-user-linkedin-link" href="https://www.linkedin.com/in/aryan-gupta-90b294330/" target="_blank" class="text-xs font-semibold text-sky-400 hover:underline">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  </a>
+                </h3>
+                <p id="dash-user-role-loc" class="text-xs text-slate-400">AI Software Engineer • New Delhi, India</p>
               </div>
-              <button onclick="switchManualTab('candidates')" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-semibold transition">
-                <i class="fa-solid fa-circle-play mr-1"></i> Start Reviewing Candidates
-              </button>
+
+              <div class="flex gap-2">
+                <button onclick="toggleConnectProfileModal()" class="px-4 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition shadow flex items-center gap-2">
+                  <i class="fa-brands fa-linkedin text-lg"></i> Connect / Switch LinkedIn Profile
+                </button>
+                <button onclick="switchManualTab('candidates')" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-xl text-xs font-semibold transition">
+                  <i class="fa-solid fa-circle-play mr-1"></i> Start Reviewing
+                </button>
+              </div>
             </div>
 
             <!-- KPI METRICS GRID -->
@@ -341,7 +355,7 @@
               <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 mb-6">
                 <span class="text-xs font-bold text-sky-400 uppercase block mb-1">WHY THIS PERSON?</span>
                 <p id="card-explanation" class="text-xs text-slate-300 leading-relaxed">
-                  Strong overlap with Aryan Gupta's AI and backend networking goals. Rahul leads FastAPI microservices development at XYZ Tech in Berlin.
+                  Strong overlap with your AI and backend networking goals.
                 </p>
               </div>
 
@@ -415,7 +429,7 @@ Hi Rahul, I came across your work in AI and backend engineering and noticed your
                   <h3 class="text-lg font-bold text-white flex items-center gap-2">
                     <i class="fa-brands fa-linkedin text-sky-400"></i> LinkedIn Content & Post Generator
                   </h3>
-                  <p class="text-xs text-slate-400">Generate high-engagement technical insights, project showcases, and career milestone posts for Aryan Gupta.</p>
+                  <p class="text-xs text-slate-400">Generate high-engagement technical insights, project showcases, and career milestone posts.</p>
                 </div>
               </div>
 
@@ -654,7 +668,7 @@ How are you approaching agentic AI in your microservices?
                 🤖 Autonomous AI Configuration
               </span>
               <h2 class="text-2xl font-bold text-white">Automation Setup</h2>
-              <p class="text-xs text-slate-400">Configure parameters for autonomous background execution for Aryan Gupta.</p>
+              <p class="text-xs text-slate-400">Configure parameters for autonomous background execution.</p>
             </div>
 
             <!-- CRITERIA FORM -->
@@ -803,6 +817,67 @@ How are you approaching agentic AI in your microservices?
     </main>
   </div>
 
+  <!-- CONNECT LINKEDIN PROFILE MODAL (MULTI-USER SUPPORT) -->
+  <div id="modal-connect-profile" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 max-w-xl w-full rounded-2xl p-6 space-y-4 text-xs">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-brands fa-linkedin text-sky-400 text-xl"></i> Connect / Switch LinkedIn Profile
+        </h3>
+        <button onclick="toggleConnectProfileModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+
+      <!-- SAVED PROFILES SELECTOR -->
+      <div id="saved-profiles-selector-box" class="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
+        <label class="block text-slate-400 font-semibold">Select Connected Profile:</label>
+        <select id="select-connected-profiles" onchange="switchSelectedProfile(this.value)" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-white font-bold">
+          <!-- Populated dynamically -->
+        </select>
+      </div>
+
+      <div class="pt-2">
+        <p class="text-slate-300 font-bold mb-2">+ Or Connect a New Profile (For Yourself or a Friend):</p>
+        <div class="space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
+          <div>
+            <label class="block text-slate-400 mb-1 font-semibold">Full Name *</label>
+            <input id="connect-name" type="text" placeholder="e.g. Aryan Gupta / Friend's Name" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-white font-bold">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-semibold">Your LinkedIn Profile URL *</label>
+            <input id="connect-linkedin-url" type="text" placeholder="https://www.linkedin.com/in/username" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sky-400 font-mono font-bold">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-400 mb-1 font-semibold">Current Role *</label>
+              <input id="connect-role" type="text" placeholder="e.g. AI Engineer" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-white">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-semibold">Industry</label>
+              <input id="connect-industry" type="text" value="Artificial Intelligence" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-white">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-400 mb-1 font-semibold">City</label>
+              <input id="connect-city" type="text" value="New Delhi" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-white">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1 font-semibold">Country</label>
+              <input id="connect-country" type="text" value="India" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-white">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-3 gap-2">
+        <button onclick="toggleConnectProfileModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold">Cancel</button>
+        <button onclick="submitNewConnectedProfile()" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg shadow">
+          🚀 Connect Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ADD REAL CANDIDATE MODAL -->
   <div id="modal-add-real-candidate" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 max-w-lg w-full rounded-2xl p-6 space-y-4 text-xs">
@@ -853,45 +928,6 @@ How are you approaching agentic AI in your microservices?
     </div>
   </div>
 
-  <!-- ONBOARDING MODAL -->
-  <div id="modal-onboarding" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 max-w-2xl w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto space-y-4 text-xs">
-      <div class="flex justify-between items-center pb-2 border-b border-slate-800">
-        <h3 class="text-base font-bold text-white">Manual Onboarding & Profile Setup</h3>
-        <button onclick="toggleOnboardingModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-slate-400 mb-1 font-semibold">Your Name</label>
-          <input id="onboard-name" type="text" value="Aryan Gupta" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white font-bold">
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1 font-semibold">Current Role</label>
-          <input id="onboard-role" type="text" value="AI Software Engineer" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1 font-semibold">Your Official LinkedIn URL / ID</label>
-          <input id="onboard-linkedin" type="text" value="https://www.linkedin.com/in/aryan-gupta-90b294330/" placeholder="https://www.linkedin.com/in/your-id" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sky-400 font-mono font-bold">
-        </div>
-        <div>
-          <label class="block text-slate-400 mb-1 font-semibold">Industry</label>
-          <input id="onboard-industry" type="text" value="Artificial Intelligence" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
-        </div>
-        <div class="sm:col-span-2">
-          <label class="block text-slate-400 mb-1 font-semibold">City, Country</label>
-          <input id="onboard-location" type="text" value="New Delhi, India" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
-        </div>
-      </div>
-
-      <div class="flex justify-end pt-3">
-        <button onclick="saveOnboardingProfile()" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg shadow">
-          Save Profile & Sync LinkedIn
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- JAVASCRIPT APPLICATION CONTROLLER -->
   <script>
     let currentMode = 'NONE';
@@ -901,6 +937,11 @@ How are you approaching agentic AI in your microservices?
     let autoStepTimer = null;
     let uploadedCSVRows = [];
     let activeApprovedDraft = null;
+    let allConnectedProfiles = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadUserProfilesList();
+    });
 
     function showHomeScreen() {
       currentMode = 'NONE';
@@ -960,6 +1001,98 @@ How are you approaching agentic AI in your microservices?
       if (tabName === 'conversations') loadConversationsData();
       if (tabName === 'followups') loadFollowupsData();
       if (tabName === 'integrations') loadLinkedInAPIStatus();
+    }
+
+    async function loadUserProfilesList() {
+      try {
+        const res = await fetch('/api/onboarding/profiles');
+        allConnectedProfiles = await res.json();
+
+        const curRes = await fetch('/api/onboarding/preferences');
+        const activePref = await curRes.json();
+
+        document.getElementById('header-user-name').textContent = activePref.name;
+        document.getElementById('dash-user-name').textContent = activePref.name;
+        document.getElementById('home-active-user').textContent = activePref.name;
+        document.getElementById('dash-user-role-loc').textContent = `${activePref.current_role} • ${activePref.city}, ${activePref.country}`;
+        document.getElementById('dash-user-linkedin-link').href = activePref.user_linkedin_url || 'https://www.linkedin.com/';
+
+        const select = document.getElementById('select-connected-profiles');
+        select.innerHTML = allConnectedProfiles.map(p => `
+          <option value="${p.id}" ${p.name === activePref.name ? 'selected' : ''}>
+            👤 ${p.name} (${p.current_role})
+          </option>
+        `).join('');
+      } catch (err) {
+        console.error('Failed to load profiles:', err);
+      }
+    }
+
+    function toggleConnectProfileModal() {
+      document.getElementById('modal-connect-profile').classList.toggle('hidden');
+    }
+
+    async function submitNewConnectedProfile() {
+      const name = document.getElementById('connect-name').value.trim();
+      const url = document.getElementById('connect-linkedin-url').value.trim();
+      const role = document.getElementById('connect-role').value.trim();
+      const industry = document.getElementById('connect-industry').value.trim() || 'Technology';
+      const city = document.getElementById('connect-city').value.trim() || 'New Delhi';
+      const country = document.getElementById('connect-country').value.trim() || 'India';
+
+      if (!name || !role) {
+        alert('Please enter Full Name and Current Role.');
+        return;
+      }
+
+      const payload = {
+        name: name,
+        current_role: role,
+        user_linkedin_url: url || `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(name)}`,
+        experience_level: '3–5 years',
+        skills: ['Python', 'AI', 'Software Engineering'],
+        industry: industry,
+        country: country,
+        city: city,
+        goals: ['Build industry connections', 'Find collaborators']
+      };
+
+      await fetch('/api/onboarding/profiles/connect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      alert(`LinkedIn profile for '${name}' connected successfully!`);
+      toggleConnectProfileModal();
+      loadUserProfilesList();
+      loadCandidatesData();
+    }
+
+    async function switchSelectedProfile(profId) {
+      const p = allConnectedProfiles.find(x => x.id == profId);
+      if (!p) return;
+
+      const payload = {
+        name: p.name,
+        current_role: p.current_role,
+        user_linkedin_url: p.user_linkedin_url,
+        experience_level: p.experience_level,
+        skills: p.skills || [],
+        industry: p.industry,
+        country: p.country,
+        city: p.city,
+        goals: ['Build industry connections']
+      };
+
+      await fetch('/api/onboarding/preferences', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      loadUserProfilesList();
+      loadCandidatesData();
     }
 
     async function loadCandidatesData() {
@@ -1371,36 +1504,6 @@ How are you approaching agentic AI in your microservices?
       const result = await res.json();
       alert(`Imported ${result.imported_count} candidates successfully!`);
       switchManualTab('candidates');
-      loadCandidatesData();
-    }
-
-    function toggleOnboardingModal() {
-      document.getElementById('modal-onboarding').classList.toggle('hidden');
-    }
-
-    async function saveOnboardingProfile() {
-      const payload = {
-        name: document.getElementById('onboard-name').value,
-        current_role: document.getElementById('onboard-role').value,
-        user_linkedin_url: document.getElementById('onboard-linkedin').value,
-        experience_level: '3–5 years',
-        skills: ['Python', 'AI', 'FastAPI', 'LLMs', 'PyTorch'],
-        industry: document.getElementById('onboard-industry').value,
-        country: 'India',
-        city: 'New Delhi',
-        goals: ['Find collaborators', 'Build industry connections']
-      };
-
-      await fetch('/api/onboarding/preferences', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      alert('Profile & LinkedIn handle updated successfully!');
-      document.getElementById('header-user-name').textContent = payload.name;
-      document.getElementById('dash-user-name').textContent = payload.name;
-      toggleOnboardingModal();
       loadCandidatesData();
     }
   </script>
