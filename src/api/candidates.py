@@ -4,11 +4,76 @@ from sqlalchemy.orm import Session
 from src.database.session import get_db
 from src.database.models import CandidateProfile, CandidateScore, SavedCandidate, User, UserPreference
 from src.schemas.candidate import (
-    CandidateResponse, CandidateFilterCriteria, CandidateStatusUpdate
+    CandidateResponse, CandidateCreate, CandidateFilterCriteria, CandidateStatusUpdate
 )
 from src.services.ai.matcher import AIMatchEngine
 
 router = APIRouter(prefix="/api/candidates", tags=["Candidates"])
+
+@router.post("/create", response_model=CandidateResponse)
+def create_candidate(payload: CandidateCreate, db: Session = Depends(get_db)):
+    linkedin_url = payload.linkedin_url or f"https://www.linkedin.com/search/results/people/?keywords={payload.name.replace(' ', '%20')}"
+
+    profile = CandidateProfile(
+        name=payload.name,
+        role=payload.role,
+        company=payload.company,
+        location=payload.location,
+        country=payload.country,
+        city=payload.city,
+        linkedin_url=linkedin_url,
+        skills=payload.skills or ["Software Engineering"],
+        experience=payload.experience or "3–5 years",
+        seniority=payload.seniority or "Mid-Senior",
+        field=payload.field,
+        industry=payload.industry,
+        source="User Direct Entry"
+    )
+    db.add(profile)
+    db.commit()
+    db.refresh(profile)
+
+    user = db.query(User).filter(User.email == "user@antigravity.ai").first()
+    pref = user.preferences if user else None
+
+    match_data = AIMatchEngine.calculate_match(profile, pref)
+    score = CandidateScore(
+        candidate_id=profile.id,
+        total_score=match_data["total_score"],
+        field_match=match_data["field_match"],
+        role_match=match_data["role_match"],
+        skills_match=match_data["skills_match"],
+        industry_match=match_data["industry_match"],
+        experience_match=match_data["experience_match"],
+        company_match=match_data["company_match"],
+        location_match=match_data["location_match"],
+        explanation=match_data["explanation"],
+        breakdown_json=match_data["breakdown_json"]
+    )
+    db.add(score)
+    db.commit()
+    db.refresh(profile)
+
+    return CandidateResponse(
+        id=profile.id,
+        name=profile.name,
+        role=profile.role,
+        company=profile.company,
+        location=profile.location,
+        country=profile.country,
+        city=profile.city,
+        linkedin_url=profile.linkedin_url,
+        skills=profile.skills or [],
+        experience=profile.experience,
+        seniority=profile.seniority or "Mid-Senior",
+        field=profile.field,
+        industry=profile.industry,
+        source=profile.source,
+        created_at=profile.created_at,
+        scores=profile.scores,
+        saved_status="DISCOVERED",
+        note=None
+    )
 
 @router.get("", response_model=List[CandidateResponse])
 def get_candidates(

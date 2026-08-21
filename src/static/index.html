@@ -85,9 +85,9 @@
                 </p>
                 <ul class="text-xs text-slate-300 space-y-2 mb-8">
                   <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Step-by-step candidate review</li>
+                  <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Add real candidate profiles & LinkedIn links</li>
+                  <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Live LinkedIn Search query generator</li>
                   <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> AI LinkedIn Post Generator & Publisher</li>
-                  <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Direct LinkedIn profile deep-linking</li>
-                  <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Official Developer API Credentials Manager</li>
                 </ul>
               </div>
               <button onclick="selectManualMode()" class="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20 transition flex items-center justify-center gap-2">
@@ -236,10 +236,24 @@
             </div>
           </div>
 
-          <!-- TAB 2: MANUAL DISCOVER (FILTER INTERFACE) -->
+          <!-- TAB 2: MANUAL DISCOVER (FILTER & REAL CANDIDATE ENTRY INTERFACE) -->
           <div id="manual-tab-discover" class="manual-tab-content hidden space-y-6">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-              <h3 class="text-lg font-bold text-white mb-4">Discover Candidates</h3>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-lg font-bold text-white">Discover & Add Candidates</h3>
+                  <p class="text-xs text-slate-400">Filter candidate dataset or search & add real LinkedIn profiles directly.</p>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="toggleAddRealCandidateModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition shadow flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-plus"></i> + Add Real Candidate Profile
+                  </button>
+                  <button onclick="openLiveLinkedInSearch()" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-lg transition shadow flex items-center gap-1.5">
+                    <i class="fa-brands fa-linkedin"></i> 🚀 Search Real People Live on LinkedIn
+                  </button>
+                </div>
+              </div>
+
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <div>
                   <label class="block text-slate-400 mb-1 font-medium">FIELD</label>
@@ -253,10 +267,10 @@
                 <div>
                   <label class="block text-slate-400 mb-1 font-medium">COUNTRY</label>
                   <select id="filter-country" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-white">
+                    <option value="India">India</option>
                     <option value="Germany">Germany</option>
                     <option value="United States">United States</option>
                     <option value="United Kingdom">United Kingdom</option>
-                    <option value="India">India</option>
                   </select>
                 </div>
                 <div>
@@ -789,6 +803,56 @@ How are you approaching agentic AI in your microservices?
     </main>
   </div>
 
+  <!-- ADD REAL CANDIDATE MODAL -->
+  <div id="modal-add-real-candidate" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 max-w-lg w-full rounded-2xl p-6 space-y-4 text-xs">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-emerald-400"></i> Add Real Candidate Profile
+        </h3>
+        <button onclick="toggleAddRealCandidateModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-slate-400 mb-1 font-semibold">Candidate Full Name *</label>
+          <input id="real-cand-name" type="text" placeholder="e.g. Vikramaditya Singh" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-white font-bold">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1 font-semibold">Real LinkedIn Profile URL *</label>
+          <input id="real-cand-linkedin" type="text" placeholder="https://www.linkedin.com/in/username" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sky-400 font-mono font-bold">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-400 mb-1 font-semibold">Role / Title *</label>
+            <input id="real-cand-role" type="text" placeholder="e.g. Tech Lead" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-semibold">Company *</label>
+            <input id="real-cand-company" type="text" placeholder="e.g. Google, Zomato" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-400 mb-1 font-semibold">Country</label>
+            <input id="real-cand-country" type="text" value="India" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 font-semibold">City</label>
+            <input id="real-cand-city" type="text" value="New Delhi" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-3 gap-2">
+        <button onclick="toggleAddRealCandidateModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold">Cancel</button>
+        <button onclick="saveRealCandidateProfile()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg shadow">
+          [ SAVE REAL CANDIDATE ]
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ONBOARDING MODAL -->
   <div id="modal-onboarding" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 max-w-2xl w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto space-y-4 text-xs">
@@ -988,6 +1052,58 @@ How are you approaching agentic AI in your microservices?
       const text = document.getElementById('draft-text-area').value;
       navigator.clipboard.writeText(text);
       alert('Outreach message copied to clipboard! Opening LinkedIn profile...');
+    }
+
+    // REAL CANDIDATE ENTRY & SEARCH HANDLERS
+    function toggleAddRealCandidateModal() {
+      document.getElementById('modal-add-real-candidate').classList.toggle('hidden');
+    }
+
+    async function saveRealCandidateProfile() {
+      const name = document.getElementById('real-cand-name').value.trim();
+      const linkedin = document.getElementById('real-cand-linkedin').value.trim();
+      const role = document.getElementById('real-cand-role').value.trim();
+      const company = document.getElementById('real-cand-company').value.trim() || 'Tech Company';
+      const country = document.getElementById('real-cand-country').value.trim() || 'India';
+      const city = document.getElementById('real-cand-city').value.trim() || 'New Delhi';
+
+      if (!name || !role) {
+        alert('Please enter Candidate Full Name and Role.');
+        return;
+      }
+
+      const payload = {
+        name: name,
+        role: role,
+        company: company,
+        location: `${city}, ${country}`,
+        country: country,
+        city: city,
+        linkedin_url: linkedin || `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(name)}`,
+        skills: ['Python', 'AI', 'Software Engineering'],
+        experience: '3–5 years',
+        field: 'AI / Machine Learning',
+        industry: 'Technology'
+      };
+
+      await fetch('/api/candidates/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      alert(`Real candidate '${name}' added successfully! Matches calculated.`);
+      toggleAddRealCandidateModal();
+      loadCandidatesData();
+      switchManualTab('candidates');
+    }
+
+    function openLiveLinkedInSearch() {
+      const role = document.getElementById('filter-role').value;
+      const country = document.getElementById('filter-country').value;
+      const query = encodeURIComponent(`${role} ${country}`);
+      const searchUrl = `https://www.linkedin.com/search/results/people/?keywords=${query}`;
+      window.open(searchUrl, '_blank');
     }
 
     // LINKEDIN POST GENERATOR HANDLERS
