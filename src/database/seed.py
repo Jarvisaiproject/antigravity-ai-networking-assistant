@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from src.database.models import (
     User, UserPreference, NetworkingGoal, CandidateProfile, CandidateScore,
-    SavedCandidate, CandidateSource, Integration, IntegrationPermission
+    SavedCandidate, CandidateSource, Integration, IntegrationPermission, LinkedInPost
 )
 from src.database.session import SessionLocal, Base, engine
 
@@ -51,14 +51,70 @@ def seed_database():
 
         db.commit()
 
-        # 3. Seed Candidate Sources
+        # 3. Seed Sample LinkedIn Post History for Aryan Gupta
+        if db.query(LinkedInPost).count() == 0:
+            p1 = LinkedInPost(
+                user_id=user.id,
+                topic="Building Autonomous AI Agents with FastAPI & Python",
+                content=(
+                    "⚡ Technical Insight: Building Autonomous AI Agents with FastAPI & Python\n\n"
+                    "As an AI Software Engineer, one topic I've been deeply exploring recently is agentic system design.\n\n"
+                    "Here are 3 actionable engineering principles I follow:\n"
+                    "1. Strictly isolate MANUAL user-controlled workflows from AUTOMATE autonomous task queues.\n"
+                    "2. Enforce Pydantic schema validation at every API boundary.\n"
+                    "3. Always provide 1-click deep-links to official platform workflows.\n\n"
+                    "What architecture pattern do you use for your AI microservices?\n\n"
+                    "#AI #Python #FastAPI #SoftwareEngineering #AgenticAI #MachineLearning"
+                ),
+                post_type="Tech Insight",
+                tone="Insightful",
+                hashtags=["#AI", "#Python", "#FastAPI", "#SoftwareEngineering"],
+                status="PUBLISHED"
+            )
+            p2 = LinkedInPost(
+                user_id=user.id,
+                topic="Launching ANTIGRAVITY AI Networking Assistant",
+                content=(
+                    "🚀 Excited to announce my latest project: ANTIGRAVITY AI Networking Assistant!\n\n"
+                    "It's a production-ready web application built with FastAPI, SQLite, and Tailwind CSS designed to solve professional candidate discovery, AI match scoring, and automated networking workflows.\n\n"
+                    "💡 Highlights:\n"
+                    "• 👤 MANUAL Mode: 100% user-controlled candidate review and direct LinkedIn profile deep-linking.\n"
+                    "• 🤖 AUTOMATE Mode: Autonomous background task engine with PAUSE, RESUME & CANCEL state safety.\n"
+                    "• 📥 Native LinkedIn Connections.csv data import engine.\n\n"
+                    "Open-source and built for performance! Check it out on GitHub.\n\n"
+                    "#OpenSource #Python #FastAPI #AI #BuildInPublic #Productivity"
+                ),
+                post_type="Project Showcase",
+                tone="Storytelling",
+                hashtags=["#OpenSource", "#Python", "#FastAPI", "#AI"],
+                status="PUBLISHED"
+            )
+            p3 = LinkedInPost(
+                user_id=user.id,
+                topic="Lessons Learned from Scaling Microservices",
+                content=(
+                    "💡 A quick lesson I learned while scaling backend microservices:\n\n"
+                    "Never guess system behavior without observing clean logs and schema definitions. "
+                    "Refactoring code with strict Pydantic models saved our team hours of debugging.\n\n"
+                    "What's your #1 rule for backend reliability?\n\n"
+                    "#SoftwareEngineering #BackendDevelopment #Python #CleanCode"
+                ),
+                post_type="Tech Insight",
+                tone="Punchy",
+                hashtags=["#SoftwareEngineering", "#BackendDevelopment", "#Python"],
+                status="PUBLISHED"
+            )
+            db.add_all([p1, p2, p3])
+            db.commit()
+
+        # 4. Seed Candidate Sources
         if db.query(CandidateSource).count() == 0:
             db.add(CandidateSource(name="Manual Web Entry", type="manual", status="ACTIVE", records_count=12))
             db.add(CandidateSource(name="LinkedIn Connections CSV", type="csv", status="ACTIVE", records_count=45))
             db.add(CandidateSource(name="Official GitHub & Tech Partner API", type="official_api", status="ACTIVE", records_count=30))
             db.commit()
 
-        # 4. Seed Candidate Profiles & Pre-calculated Match Scores
+        # 5. Seed Candidate Profiles & Pre-calculated Match Scores
         if db.query(CandidateProfile).count() == 0:
             candidates_data = [
                 {
@@ -252,7 +308,7 @@ def seed_database():
                 db.add(score)
                 db.commit()
 
-        # 5. Seed Integrations
+        # 6. Seed Integrations
         if db.query(Integration).count() == 0:
             int1 = Integration(
                 name="LinkedIn Connections.csv Importer",

@@ -15,6 +15,7 @@ class User(Base):
     preferences = relationship("UserPreference", back_populates="user", uselist=False)
     goals = relationship("NetworkingGoal", back_populates="user")
     saved_candidates = relationship("SavedCandidate", back_populates="user")
+    posts = relationship("LinkedInPost", back_populates="user")
     audit_logs = relationship("AuditLog", back_populates="user")
 
 class UserPreference(Base):
@@ -28,7 +29,7 @@ class UserPreference(Base):
     industry = Column(String(255), nullable=False)
     country = Column(String(100), nullable=False)
     city = Column(String(100), nullable=False)
-    user_linkedin_url = Column(String(255), nullable=True) # User's official LinkedIn profile ID
+    user_linkedin_url = Column(String(255), nullable=True)
     career_interests = Column(Text, nullable=True)
     preferred_communication_style = Column(String(100), default="Professional")
     target_roles = Column(JSON, default=list)
@@ -54,7 +55,7 @@ class CandidateProfile(Base):
     location = Column(String(255), nullable=False)
     country = Column(String(100), nullable=False)
     city = Column(String(100), nullable=False)
-    linkedin_url = Column(String(255), nullable=True) # Direct official profile URL
+    linkedin_url = Column(String(255), nullable=True)
     skills = Column(JSON, default=list)
     experience = Column(String(100), nullable=False)
     seniority = Column(String(100), default="Mid-Senior")
@@ -120,6 +121,20 @@ class MessageDraft(Base):
     generated_at = Column(DateTime, default=datetime.datetime.utcnow)
 
     candidate = relationship("CandidateProfile", back_populates="message_drafts")
+
+class LinkedInPost(Base):
+    __tablename__ = "linkedin_posts"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    topic = Column(String(255), nullable=False)
+    content = Column(Text, nullable=False)
+    post_type = Column(String(100), default="Tech Insight") # Tech Insight, Project Showcase, AI Development, Milestone
+    tone = Column(String(50), default="Insightful")
+    hashtags = Column(JSON, default=list)
+    status = Column(String(50), default="DRAFT") # DRAFT, PUBLISHED
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    user = relationship("User", back_populates="posts")
 
 class Conversation(Base):
     __tablename__ = "conversations"

@@ -16,6 +16,7 @@ from src.api.automation import router as automation_router
 from src.api.imports import router as imports_router
 from src.api.integrations import router as integrations_router
 from src.api.analytics import router as analytics_router
+from src.api.posts import router as posts_router
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -31,7 +32,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Startup Hook: Seed DB
 @app.on_event("startup")
 def on_startup():
     seed_database()
@@ -47,6 +47,7 @@ app.include_router(automation_router)
 app.include_router(imports_router)
 app.include_router(integrations_router)
 app.include_router(analytics_router)
+app.include_router(posts_router)
 
 # Mount Static directory
 static_dir = os.path.join(os.path.dirname(__file__), "static")
