@@ -9,6 +9,11 @@ class Settings(BaseSettings):
     HOST: str = "127.0.0.1"
     DATABASE_URL: str = "sqlite:///./antigravity.db"
     
+    # Official LinkedIn Developer Credentials
+    LINKEDIN_CLIENT_ID: str = ""
+    LINKEDIN_CLIENT_SECRET: str = ""
+    LINKEDIN_REDIRECT_URI: str = "http://127.0.0.1:8000/api/auth/linkedin/callback"
+
     # AI Settings
     OPENAI_API_KEY: str = ""
     GEMINI_API_KEY: str = ""

@@ -87,7 +87,7 @@
                   <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Step-by-step candidate review</li>
                   <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> AI LinkedIn Post Generator & Publisher</li>
                   <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Direct LinkedIn profile deep-linking</li>
-                  <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Custom message tone modifiers</li>
+                  <li class="flex items-center gap-2"><i class="fa-solid fa-check text-sky-400"></i> Official Developer API Credentials Manager</li>
                 </ul>
               </div>
               <button onclick="selectManualMode()" class="w-full py-3.5 px-6 rounded-xl font-bold text-sm bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-600/20 transition flex items-center justify-center gap-2">
@@ -160,7 +160,7 @@
               <i class="fa-solid fa-file-csv mr-1"></i> Imports
             </button>
             <button onclick="switchManualTab('integrations')" id="tab-btn-integrations" class="manual-nav-btn px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
-              <i class="fa-solid fa-plug mr-1"></i> Integrations
+              <i class="fa-solid fa-plug mr-1"></i> API Integrations
             </button>
           </div>
         </nav>
@@ -393,7 +393,7 @@ Hi Rahul, I came across your work in AI and backend engineering and noticed your
             </div>
           </div>
 
-          <!-- TAB 4.5: LINKEDIN POSTS ASSISTANT (NEW) -->
+          <!-- TAB 4.5: LINKEDIN POSTS ASSISTANT -->
           <div id="manual-tab-posts" class="manual-tab-content hidden space-y-6">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
               <div class="flex items-center justify-between">
@@ -579,10 +579,47 @@ How are you approaching agentic AI in your microservices?
             </div>
           </div>
 
-          <!-- TAB 9: INTEGRATIONS -->
+          <!-- TAB 9: INTEGRATIONS & API KEYS -->
           <div id="manual-tab-integrations" class="manual-tab-content hidden space-y-6">
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-              <h3 class="text-lg font-bold text-white mb-4">Supported Integrations</h3>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-plug text-sky-400"></i> Developer API & OAuth Credentials
+                  </h3>
+                  <p class="text-xs text-slate-400">Configure your official LinkedIn Developer App Credentials or custom AI keys.</p>
+                </div>
+              </div>
+
+              <!-- LINKEDIN DEVELOPER APP CONFIG FORM -->
+              <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-4 text-xs">
+                <div class="flex items-center gap-2">
+                  <i class="fa-brands fa-linkedin text-xl text-sky-400"></i>
+                  <div>
+                    <h4 class="font-bold text-white">LinkedIn Developer OAuth 2.0 Credentials</h4>
+                    <p class="text-[11px] text-slate-400">Get your Client ID & Secret from <a href="https://www.linkedin.com/developers/apps" target="_blank" class="text-sky-400 hover:underline">LinkedIn Developer Portal</a></p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-slate-400 mb-1 font-semibold">LINKEDIN CLIENT ID</label>
+                    <input id="api-linkedin-client-id" type="text" placeholder="e.g. 78a9bc123456" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-white font-mono">
+                  </div>
+                  <div>
+                    <label class="block text-slate-400 mb-1 font-semibold">LINKEDIN CLIENT SECRET</label>
+                    <input id="api-linkedin-client-secret" type="password" placeholder="••••••••••••••••" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-white font-mono">
+                  </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-2">
+                  <span class="text-[11px] text-slate-500 font-mono">Redirect URI: http://127.0.0.1:8000/api/auth/linkedin/callback</span>
+                  <button onclick="saveLinkedInAPICredentials()" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg shadow">
+                    Save Credentials
+                  </button>
+                </div>
+              </div>
+
               <div id="integrations-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <!-- Dynamically loaded integrations -->
               </div>
@@ -858,7 +895,7 @@ How are you approaching agentic AI in your microservices?
       if (tabName === 'analytics') loadAnalyticsData();
       if (tabName === 'conversations') loadConversationsData();
       if (tabName === 'followups') loadFollowupsData();
-      if (tabName === 'integrations') loadIntegrationsData();
+      if (tabName === 'integrations') loadLinkedInAPIStatus();
     }
 
     async function loadCandidatesData() {
@@ -955,7 +992,7 @@ How are you approaching agentic AI in your microservices?
 
     // LINKEDIN POST GENERATOR HANDLERS
     async function generateLinkedInPost() {
-      const topic = document.getElementById('post-topic-input').value.trim() || 'Building Autonomous AI Systems with FastAPI & Python';
+      const topic = document.getElementById('post-topic-input').value.trim() || 'Building Autonomous AI Agents with FastAPI and Python';
       const postType = document.getElementById('post-type-select').value;
       const tone = document.getElementById('post-tone-select').value;
 
@@ -999,6 +1036,32 @@ How are you approaching agentic AI in your microservices?
       } catch (err) {
         console.error('Failed to load posts history:', err);
       }
+    }
+
+    async function loadLinkedInAPIStatus() {
+      const res = await fetch('/api/integrations/linkedin/status');
+      const data = await res.json();
+      if (data.client_id_configured) {
+        document.getElementById('api-linkedin-client-id').placeholder = 'Client ID Configured';
+      }
+    }
+
+    async function saveLinkedInAPICredentials() {
+      const clientId = document.getElementById('api-linkedin-client-id').value.trim();
+      const clientSecret = document.getElementById('api-linkedin-client-secret').value.trim();
+
+      if (!clientId || !clientSecret) {
+        alert('Please enter both LinkedIn Client ID and Client Secret.');
+        return;
+      }
+
+      await fetch('/api/integrations/linkedin/credentials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: clientId, client_secret: clientSecret })
+      });
+
+      alert('Official LinkedIn Developer Credentials saved successfully!');
     }
 
     function rejectDraft() {
