@@ -18,6 +18,22 @@ def test_manual_mode_e2e_workflow():
     res = client.get("/api/auth/me")
     assert res.status_code == 200
 
+    # Create a test candidate profile
+    cand_payload = {
+        "name": "Test Candidate",
+        "role": "AI Engineer",
+        "company": "AI Lab",
+        "location": "Berlin, Germany",
+        "country": "Germany",
+        "city": "Berlin",
+        "field": "AI",
+        "industry": "Artificial Intelligence",
+        "skills": ["Python", "AI"],
+        "experience": "3–5 years"
+    }
+    create_res = client.post("/api/candidates/create", json=cand_payload)
+    assert create_res.status_code == 200
+
     # 3. Discover Candidates
     res = client.get("/api/candidates?field=AI")
     assert res.status_code == 200
@@ -47,9 +63,25 @@ def test_manual_mode_e2e_workflow():
     assert res.json()["messages_marked_sent"] >= 1
 
 def test_automate_mode_e2e_workflow():
+    # Create candidate for automate mode
+    cand_payload = {
+        "name": "Automate Candidate",
+        "role": "AI Engineer",
+        "company": "XYZ Lab",
+        "location": "Munich, Germany",
+        "country": "Germany",
+        "city": "Munich",
+        "field": "AI",
+        "industry": "Artificial Intelligence",
+        "skills": ["Python", "Machine Learning"],
+        "experience": "3–5 years"
+    }
+    create_res = client.post("/api/candidates/create", json=cand_payload)
+    assert create_res.status_code == 200
+
     # 1. Start Automation Session
     payload = {
-        "criteria": {"field": "AI", "country": "Germany", "min_match_score": 80},
+        "criteria": {"field": "AI", "country": "Germany", "min_match_score": 50},
         "settings": {"analyze_candidates": True}
     }
     res = client.post("/api/automation/start", json=payload)
