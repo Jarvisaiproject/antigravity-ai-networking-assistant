@@ -59,7 +59,7 @@ class AIMatchEngine:
             (skills_score * 0.25) +
             (role_score * 0.20) +
             (industry_score * 0.15) +
-            (experience_score * 0.10) +
+            (exp_score * 0.10) +
             (location_score * 0.10),
             1
         )

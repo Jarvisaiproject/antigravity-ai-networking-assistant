@@ -13,6 +13,7 @@ class TaskExecutor:
 
     @classmethod
     def execute_task(
+        cls,
         db: Session,
         task: AutomationTask,
         session: AutomationSession,
@@ -41,7 +42,6 @@ class TaskExecutor:
                         raise ValueError(f"Candidate #{task.candidate_id} not found in database.")
 
                 elif task.task_type == "DETECT_DUPLICATES":
-                    # Simulated duplicate check across candidate pool
                     TaskQueue.mark_completed(db, task, {"status": "Duplicates checked", "duplicates_found": 0})
                     success = True
 
@@ -50,7 +50,6 @@ class TaskExecutor:
                     success = True
 
                 else:
-                    # Generic task
                     TaskQueue.mark_completed(db, task, {"status": "Task executed successfully"})
                     success = True
 
@@ -61,7 +60,6 @@ class TaskExecutor:
         if not success:
             TaskQueue.mark_failed(db, task, f"Failed after {retry_count} retries: {last_error}")
             session.failed_tasks += 1
-            # Record non-fatal error activity log so other tasks continue
             act = Activity(
                 session_id=session.id,
                 icon="⚠️",
