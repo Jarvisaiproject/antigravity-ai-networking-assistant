@@ -32,7 +32,7 @@ def linkedin_login():
         f"?response_type=code"
         f"&client_id={settings.LINKEDIN_CLIENT_ID}"
         f"&redirect_uri={settings.LINKEDIN_REDIRECT_URI}"
-        f"&scope=openid%20profile%20email"
+        f"&scope=openid%20profile%20email%20w_member_social"
         f"&state=antigravity_oauth_state"
     )
     return RedirectResponse(url=auth_url)
@@ -64,6 +64,9 @@ async def linkedin_callback(
         }
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
+        user_info = {}
+        person_id = ""
+
         async with httpx.AsyncClient() as client:
             resp = await client.post(token_url, data=data, headers=headers, timeout=15.0)
             if resp.status_code != 200:
@@ -72,6 +75,16 @@ async def linkedin_callback(
             token_data = resp.json()
             access_token = token_data.get("access_token")
 
+            # Fetch real user profile from LinkedIn OIDC userinfo
+            userinfo_resp = await client.get(
+                "https://api.linkedin.com/v2/userinfo",
+                headers={"Authorization": f"Bearer {access_token}"},
+                timeout=10.0
+            )
+            if userinfo_resp.status_code == 200:
+                user_info = userinfo_resp.json()
+                person_id = user_info.get("sub", "")
+
         # Update or create LinkedIn Integration record in DB
         integration = db.query(Integration).filter(Integration.provider == "Official LinkedIn Developer API (OAuth 2.0)").first()
         if not integration:
@@ -79,7 +92,9 @@ async def linkedin_callback(
                 name="LinkedIn Developer API (OAuth 2.0)",
                 provider="Official LinkedIn Developer API (OAuth 2.0)",
                 is_connected=True,
-                capabilities_json=["Official Profile Ingestion", "OIDC Authentication", "Post Management"],
+                access_token=access_token,
+                extra_data_json={"person_id": person_id, "user_info": user_info},
+                capabilities_json=["Official Profile Ingestion", "OIDC Authentication", "Direct Post Publishing", "Direct Message Sync"],
                 last_sync=datetime.datetime.utcnow()
             )
             db.add(integration)
@@ -89,12 +104,22 @@ async def linkedin_callback(
             p1 = IntegrationPermission(integration_id=integration.id, permission_name="openid", granted=True)
             p2 = IntegrationPermission(integration_id=integration.id, permission_name="profile", granted=True)
             p3 = IntegrationPermission(integration_id=integration.id, permission_name="email", granted=True)
-            db.add_all([p1, p2, p3])
+            p4 = IntegrationPermission(integration_id=integration.id, permission_name="w_member_social", granted=True)
+            db.add_all([p1, p2, p3, p4])
             db.commit()
         else:
             integration.is_connected = True
+            integration.access_token = access_token
+            integration.extra_data_json = {"person_id": person_id, "user_info": user_info}
             integration.last_sync = datetime.datetime.utcnow()
             db.commit()
+
+        # If user info has real name, update user profile
+        if user_info and user_info.get("name"):
+            user = db.query(User).filter(User.email == "user@antigravity.ai").first()
+            if user and user.preferences:
+                user.preferences.name = user_info.get("name", user.preferences.name)
+                db.commit()
 
         return RedirectResponse(url="/?linkedin_status=connected")
     except Exception as e:

@@ -221,6 +221,8 @@ class Integration(Base):
     name = Column(String(100), nullable=False)
     provider = Column(String(100), nullable=False)
     is_connected = Column(Boolean, default=False)
+    access_token = Column(Text, nullable=True)
+    extra_data_json = Column(JSON, default=dict)
     capabilities_json = Column(JSON, default=list)
     last_sync = Column(DateTime, nullable=True)
 
