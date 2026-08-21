@@ -968,9 +968,20 @@ How are you approaching agentic AI in your microservices?
     <div class="bg-slate-900 border border-slate-800 max-w-xl w-full rounded-2xl p-6 space-y-4 text-xs">
       <div class="flex justify-between items-center pb-2 border-b border-slate-800">
         <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i class="fa-brands fa-linkedin text-sky-400 text-xl"></i> Connect / Switch LinkedIn Profile
+          <i class="fa-brands fa-linkedin text-sky-400 text-xl"></i> Connect Official LinkedIn Account
         </h3>
         <button onclick="toggleConnectProfileModal()" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+
+      <!-- 1-CLICK OFFICIAL LINKEDIN OAUTH BUTTON -->
+      <div class="p-4 bg-sky-500/10 border border-sky-500/30 rounded-2xl space-y-3">
+        <p class="text-xs text-sky-200 leading-relaxed">
+          ⚡ <b>Live Automatic API Posting & Sync Activate Karein:</b> Niche diye gaye official button par click karke LinkedIn par 1-click authorize karein. Isse access token backend me save ho jayega aur saare posts directly LinkedIn live feed par chale jayenge!
+        </p>
+        <a href="/api/auth/linkedin/login" class="w-full py-3.5 px-4 bg-[#0a66c2] hover:bg-[#004182] text-white font-bold rounded-xl flex items-center justify-center gap-2.5 shadow-lg shadow-sky-600/30 transition text-xs">
+          <i class="fa-brands fa-linkedin text-lg"></i>
+          <span>🔑 1-CLICK AUTHORIZE OFFICIAL LINKEDIN API</span>
+        </a>
       </div>
 
       <!-- SAVED PROFILES SELECTOR -->
@@ -1891,7 +1902,15 @@ How are you approaching agentic AI in your microservices?
         const res = await fetch(`/api/posts/${postId}/publish-direct`, { method: 'POST' });
         const result = await res.json();
 
-        alert(result.message || 'Post published successfully!');
+        if (result.direct_published === false) {
+          if (confirm(result.message + '\n\n👉 Click OK to 1-Click Authorize LinkedIn API now so it can post live automatically!')) {
+            window.location.href = '/api/auth/linkedin/login';
+            return;
+          }
+        } else {
+          alert(result.message || '🎉 Post published live directly on LinkedIn feed!');
+        }
+
         document.getElementById('post-publish-status-hint').textContent = '✅ ' + (result.message || 'Published to LinkedIn!');
         loadPostsHistory();
       } catch (err) {
