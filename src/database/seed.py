@@ -1,0 +1,280 @@
+from sqlalchemy.orm import Session
+from src.database.models import (
+    User, UserPreference, NetworkingGoal, CandidateProfile, CandidateScore,
+    SavedCandidate, CandidateSource, Integration, IntegrationPermission
+)
+from src.database.session import SessionLocal, Base, engine
+
+def seed_database():
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        # 1. Create Default User if not present
+        existing_user = db.query(User).filter(User.email == "user@antigravity.ai").first()
+        if not existing_user:
+            user = User(email="user@antigravity.ai", password_hash="hashed_secret_pass_2026")
+            db.add(user)
+            db.commit()
+            db.refresh(user)
+
+            # User Preferences
+            pref = UserPreference(
+                user_id=user.id,
+                name="Alex Vance",
+                current_role="AI Software Engineer",
+                experience_level="3–5 years",
+                skills=["Python", "AI", "FastAPI", "LLMs", "PyTorch"],
+                industry="Artificial Intelligence",
+                country="Germany",
+                city="Berlin",
+                career_interests="Scaling backend AI microservices and LLM agent architecture",
+                preferred_communication_style="Professional & Concise",
+                target_roles=["Senior AI Engineer", "Lead Backend Developer", "Tech Lead"],
+                target_companies=["XYZ Tech", "DeepMind", "Aleph Alpha", "SAP", "Celonis"]
+            )
+            db.add(pref)
+
+            # Goals
+            goals = [
+                "Find mentors",
+                "Find collaborators",
+                "Meet developers",
+                "Meet founders",
+                "Build industry connections"
+            ]
+            for g in goals:
+                db.add(NetworkingGoal(user_id=user.id, goal_name=g))
+            db.commit()
+
+        # 2. Seed Candidate Sources
+        if db.query(CandidateSource).count() == 0:
+            db.add(CandidateSource(name="Manual Web Entry", type="manual", status="ACTIVE", records_count=12))
+            db.add(CandidateSource(name="Q3 AI Engineers CSV", type="csv", status="ACTIVE", records_count=45))
+            db.add(CandidateSource(name="Official GitHub & Tech Partner API", type="official_api", status="ACTIVE", records_count=30))
+            db.commit()
+
+        # 3. Seed Candidate Profiles & Pre-calculated Match Scores
+        if db.query(CandidateProfile).count() == 0:
+            candidates_data = [
+                {
+                    "name": "Rahul Sharma",
+                    "role": "Software Engineer @ XYZ",
+                    "company": "XYZ Tech",
+                    "location": "Berlin, Germany",
+                    "country": "Germany",
+                    "city": "Berlin",
+                    "skills": ["Python", "AI", "FastAPI", "LLMs"],
+                    "experience": "3–5 years",
+                    "seniority": "Senior",
+                    "field": "AI / Machine Learning",
+                    "industry": "Artificial Intelligence",
+                    "source": "Official API",
+                    "score": 92.0,
+                    "field_match": 95.0,
+                    "role_match": 90.0,
+                    "skills_match": 94.0,
+                    "industry_match": 88.0,
+                    "experience_match": 91.0,
+                    "company_match": 92.0,
+                    "location_match": 100.0,
+                    "explanation": "Strong overlap with your AI and backend networking goals. Rahul leads FastAPI microservices development at XYZ Tech in Berlin."
+                },
+                {
+                    "name": "Elena Rostova",
+                    "role": "Senior AI Architect",
+                    "company": "Aleph Alpha",
+                    "location": "Munich, Germany",
+                    "country": "Germany",
+                    "city": "Munich",
+                    "skills": ["Python", "PyTorch", "LLMs", "Distributed Systems"],
+                    "experience": "5–10 years",
+                    "seniority": "Lead",
+                    "field": "AI / Machine Learning",
+                    "industry": "Artificial Intelligence",
+                    "source": "CSV Import",
+                    "score": 96.0,
+                    "field_match": 98.0,
+                    "role_match": 95.0,
+                    "skills_match": 96.0,
+                    "industry_match": 95.0,
+                    "experience_match": 94.0,
+                    "company_match": 95.0,
+                    "location_match": 90.0,
+                    "explanation": "Outstanding domain fit! Elena specializes in high-throughput LLM serving infrastructure and foundation models."
+                },
+                {
+                    "name": "Marcus Vance",
+                    "role": "Co-founder & CTO",
+                    "company": "Cognitive Scale",
+                    "location": "Berlin, Germany",
+                    "country": "Germany",
+                    "city": "Berlin",
+                    "skills": ["AI", "Python", "FastAPI", "Startup Scaling"],
+                    "experience": "5–10 years",
+                    "seniority": "Executive / Founder",
+                    "field": "AI / Machine Learning",
+                    "industry": "Artificial Intelligence",
+                    "source": "CSV Import",
+                    "score": 89.0,
+                    "field_match": 92.0,
+                    "role_match": 85.0,
+                    "skills_match": 90.0,
+                    "industry_match": 90.0,
+                    "experience_match": 88.0,
+                    "company_match": 85.0,
+                    "location_match": 100.0,
+                    "explanation": "High alignment with your founder & mentorship goals. Marcus scales early-stage AI ventures."
+                },
+                {
+                    "name": "Sophia Chen",
+                    "role": "Lead Backend Engineer",
+                    "company": "Celonis",
+                    "location": "Munich, Germany",
+                    "country": "Germany",
+                    "city": "Munich",
+                    "skills": ["Python", "FastAPI", "Docker", "Kubernetes"],
+                    "experience": "3–5 years",
+                    "seniority": "Senior",
+                    "field": "Software Development",
+                    "industry": "Enterprise Software",
+                    "source": "Manual Entry",
+                    "score": 85.0,
+                    "field_match": 85.0,
+                    "role_match": 92.0,
+                    "skills_match": 88.0,
+                    "industry_match": 80.0,
+                    "experience_match": 90.0,
+                    "company_match": 85.0,
+                    "location_match": 90.0,
+                    "explanation": "Solid backend alignment! Sophia designs scalable microservices architectures using Python and FastAPI."
+                },
+                {
+                    "name": "David Lindqvist",
+                    "role": "Principal ML Engineer",
+                    "company": "SAP AI Labs",
+                    "location": "Hamburg, Germany",
+                    "country": "Germany",
+                    "city": "Hamburg",
+                    "skills": ["Python", "PyTorch", "MLOps", "FastAPI"],
+                    "experience": "10+ years",
+                    "seniority": "Principal",
+                    "field": "AI / Machine Learning",
+                    "industry": "Artificial Intelligence",
+                    "source": "Official API",
+                    "score": 91.0,
+                    "field_match": 95.0,
+                    "role_match": 90.0,
+                    "skills_match": 92.0,
+                    "industry_match": 90.0,
+                    "experience_match": 88.0,
+                    "company_match": 90.0,
+                    "location_match": 85.0,
+                    "explanation": "Excellent match for learning from experts. David has over a decade of production ML deployment experience."
+                },
+                {
+                    "name": "Amina Al-Mansoor",
+                    "role": "Talent Acquisition Specialist - AI",
+                    "company": "DeepMind",
+                    "location": "Berlin, Germany",
+                    "country": "Germany",
+                    "city": "Berlin",
+                    "skills": ["AI Recruiting", "Talent Sourcing", "Tech Hiring"],
+                    "experience": "5–10 years",
+                    "seniority": "Lead",
+                    "field": "AI / Machine Learning",
+                    "industry": "Artificial Intelligence",
+                    "source": "Official API",
+                    "score": 87.0,
+                    "field_match": 90.0,
+                    "role_match": 80.0,
+                    "skills_match": 75.0,
+                    "industry_match": 95.0,
+                    "experience_match": 90.0,
+                    "company_match": 98.0,
+                    "location_match": 100.0,
+                    "explanation": "Direct match for your recruiter networking goals at target company DeepMind in Berlin."
+                }
+            ]
+
+            for c in candidates_data:
+                profile = CandidateProfile(
+                    name=c["name"],
+                    role=c["role"],
+                    company=c["company"],
+                    location=c["location"],
+                    country=c["country"],
+                    city=c["city"],
+                    skills=c["skills"],
+                    experience=c["experience"],
+                    seniority=c["seniority"],
+                    field=c["field"],
+                    industry=c["industry"],
+                    source=c["source"],
+                    raw_data=c
+                )
+                db.add(profile)
+                db.commit()
+                db.refresh(profile)
+
+                score = CandidateScore(
+                    candidate_id=profile.id,
+                    total_score=c["score"],
+                    field_match=c["field_match"],
+                    role_match=c["role_match"],
+                    skills_match=c["skills_match"],
+                    industry_match=c["industry_match"],
+                    experience_match=c["experience_match"],
+                    company_match=c["company_match"],
+                    location_match=c["location_match"],
+                    explanation=c["explanation"],
+                    breakdown_json={
+                        "Field": c["field_match"],
+                        "Skills": c["skills_match"],
+                        "Role": c["role_match"],
+                        "Industry": c["industry_match"],
+                        "Experience": c["experience_match"],
+                        "Company": c["company_match"],
+                        "Location": c["location_match"]
+                    }
+                )
+                db.add(score)
+                db.commit()
+
+        # 4. Seed Integrations
+        if db.query(Integration).count() == 0:
+            int1 = Integration(
+                name="CSV & Local Data Importer",
+                provider="Internal Importer Engine",
+                is_connected=True,
+                capabilities_json=["Batch Candidate Import", "Duplicate Resolution", "Schema Mapping"],
+                last_sync=None
+            )
+            int2 = Integration(
+                name="Official Webhook & Partner API",
+                provider="REST Endpoint",
+                is_connected=True,
+                capabilities_json=["Real-time Candidate Ingestion", "Read Public Profiles"],
+                last_sync=None
+            )
+            int3 = Integration(
+                name="Email Notification & Webhook Dispatcher",
+                provider="SMTP / Webhook",
+                is_connected=True,
+                capabilities_json=["Draft Export", "Action Notifications"],
+                last_sync=None
+            )
+            db.add_all([int1, int2, int3])
+            db.commit()
+
+            p1 = IntegrationPermission(integration_id=int1.id, permission_name="Read File System CSV", granted=True)
+            p2 = IntegrationPermission(integration_id=int2.id, permission_name="Ingest Candidate Streams", granted=True)
+            p3 = IntegrationPermission(integration_id=int3.id, permission_name="Send Webhook Alerts", granted=True)
+            db.add_all([p1, p2, p3])
+            db.commit()
+
+    finally:
+        db.close()
+
+if __name__ == "__main__":
+    seed_database()
+    print("Database successfully seeded.")
