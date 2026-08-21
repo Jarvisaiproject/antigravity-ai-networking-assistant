@@ -1232,6 +1232,7 @@ How are you approaching agentic AI in your microservices?
     async function loginWithGoogle() {
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
         await fbAuth.signInWithPopup(provider);
         const modal = document.getElementById('modal-firebase-auth');
         if (modal && !modal.classList.contains('hidden')) {
@@ -1240,12 +1241,19 @@ How are you approaching agentic AI in your microservices?
         showHomeScreen();
         loadUserProfilesList();
       } catch (err) {
+        let errorMsg = err.message;
+        if (err.code === 'auth/unauthorized-domain') {
+          errorMsg = `<b>Domain Authorized Nahi Hai!</b><br>
+          1. Agar aap <code>127.0.0.1:8000</code> use kar rahe hain, toh <a href="http://localhost:8000" class="text-sky-400 underline font-bold">http://localhost:8000</a> open karke try karein.<br>
+          2. Ya Firebase Console me <b>Authentication → Settings → Authorized domains</b> me jakar <code>127.0.0.1</code> add kar dein.`;
+        }
+
         const msgBox = document.getElementById('page-auth-msg');
         if (msgBox) {
-          msgBox.className = "p-3 rounded-xl text-xs border border-rose-500/40 bg-rose-950/60 text-rose-300 block";
-          msgBox.textContent = "Google Sign In: " + err.message;
+          msgBox.className = "p-3 rounded-xl text-xs border border-amber-500/40 bg-amber-950/60 text-amber-200 block";
+          msgBox.innerHTML = `⚠️ ` + errorMsg;
         }
-        showFirebaseError(err.message);
+        showFirebaseError(errorMsg);
       }
     }
 
